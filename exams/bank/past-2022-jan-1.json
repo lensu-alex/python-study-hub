@@ -1,0 +1,306 @@
+{
+ "id": "past-2022-jan-1",
+ "title": "Exam January 2022 · paper 1",
+ "kind": "past",
+ "date": "20 January 2022",
+ "focus": "The real written exam of 20 January 2022, translated into English. Original marks times 10. Subject 1 is compulsory. Of Subjects 2, 3 and 4 solve at most two, of your choice. Explain every solution: short description, why it is that technique, correctness, complexity.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 2,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Write a function `occurrences` that receives a variable number of natural numbers and returns a dictionary that contains, for each number received as a parameter, a list of pairs: for each distinct digit of the number, the pair made of the digit and its frequency in that number.\nFor example, the call `occurrences(1011, 234, 8158558)` returns `{1011: [(1, 3), (0, 1)], 234: [(2, 1), (3, 1), (4, 1)], 8158558: [(1, 1), (5, 3), (8, 3)]}`. The order of the pairs inside a list does not matter.",
+     "answer": "We turn the number into a string s. `set(s)` gives its distinct digits, and `s.count(c)` counts one of them. We build the list of pairs (int(c), s.count(c)) and store it in the dictionary under the number itself. `sorted` is not required; it only fixes the order of the pairs.\nThe digits must be converted with `int`: the example has the pair (1, 3), not ('1', 3). A one-line variant: `return {x: [(int(c), str(x).count(c)) for c in set(str(x))] for x in values}`.",
+     "sol": "def occurrences(*values):\n    result = {}      # number: list of pairs (digit, frequency)\n    for x in values:\n        s = str(x)\n        pairs = []\n        for c in sorted(set(s)):\n            pairs.append((int(c), s.count(c)))\n        result[x] = pairs\n    return result\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "occurrences(1011, 234, 8158558)",
+       "check": "assert {k: sorted(v) for k, v in got.items()} == {1011: [(0, 1), (1, 3)], 234: [(2, 1), (3, 1), (4, 1)], 8158558: [(1, 1), (5, 3), (8, 3)]}, 'wrong pairs'"
+      },
+      {
+       "name": "one digit",
+       "call": "occurrences(0, 7)",
+       "value": "{0: [(0, 1)], 7: [(7, 1)]}"
+      },
+      {
+       "name": "no parameters",
+       "call": "occurrences()",
+       "value": "{}"
+      }
+     ],
+     "rubric": [
+      "3p: header with `*args` and a loop over the parameters",
+      "4p: the distinct digits of a number",
+      "4p: the frequency of each digit and the pairs (digit as an integer, frequency)",
+      "4p: the dictionary built and returned"
+     ],
+     "refs": [
+      "c7 p3",
+      "c6 p11",
+      "c6 p3"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "Let `d` be a dictionary with the same format as the one from part a). Write a list comprehension that builds the list of the keys of `d` that have at least 3 distinct digits. For example, for the dictionary above it gives the list `[234, 8158558]`.",
+     "answer": "`[x for x in d if len(d[x]) >= 3]`\nGoing through a dictionary with `for` gives its keys. The list of a key has one pair for each distinct digit, so its length is the number of distinct digits. The variant `[x for x, pairs in d.items() if len(pairs) >= 3]` is just as good.",
+     "sol": "d = {1011: [(1, 3), (0, 1)], 234: [(2, 1), (3, 1), (4, 1)], 8158558: [(1, 1), (5, 3), (8, 3)]}\nL = [x for x in d if len(d[x]) >= 3]\nprint(L)\n",
+     "tests": [
+      {
+       "name": "the list",
+       "call": "L",
+       "value": "[234, 8158558]"
+      },
+      {
+       "name": "printed",
+       "stdin": "",
+       "stdout": "[234, 8158558]"
+      }
+     ],
+     "rubric": [
+      "2p: correct shape, going through the keys",
+      "3p: the condition uses the length of the list of pairs"
+     ],
+     "refs": [
+      "c5 p1",
+      "c6 p12",
+      "c6 p18"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Consider the recursive function below. Determine its complexity when it is called for a list L of n integers: `f(L, 0, n-1)`.",
+     "code": "def f(lst, p, u):\n    if u - p <= 2:\n        return sum(lst[p: u+1])\n    k = (u - p + 1) // 3\n    aux_1 = sum(lst[p: p + k])\n    aux_2 = f(lst, p + k + 1, p + 2*k - 1)\n    aux_3 = sum(lst[p + 2*k + 1: u+1])\n    return sum([aux_1, aux_2, aux_3])",
+     "answer": "Let n be the number of positions from p to u. The function sums the first third with `sum` on a slice (Θ(n/3)), sums the last third in the same way (Θ(n/3)), and makes a single recursive call, for the middle third.\nT(n) = T(n/3) + Θ(n), and T(n) = O(1) for n ≤ 3.\nMaster Theorem: a = 1, b = 3, k = 1, p = 0. Since a = 1 < b^k = 3, T(n) = Θ(n^k) = Θ(n).\nDirectly: n + n/3 + n/9 + ... < 1.5n.\nThe complexity is O(n). There are three auxiliary values, but only one of them is a recursive call, so 3T(n/3) would be wrong.",
+     "rubric": [
+      "4p: the recurrence T(n) = T(n/3) + O(n): one recursive call and two sums over n/3 elements",
+      "3p: the constants a, b, k, p are identified, or the recursion is expanded level by level",
+      "3p: the conclusion O(n)"
+     ],
+     "refs": [
+      "cx p6",
+      "c6 p19",
+      "c7 p19"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n log n).\nA trivia contest about Python is organised. Uncle Vasile takes part together with N other people. Each of the N people has a strictly positive value X_i, while Vasile has the value 0 (he is completely underestimated by everybody). The contest has several knockout rounds, until one person is left, who is the winner. In a round with K people (including Vasile!), all those who do not know the answer are eliminated, and the score of the round is the sum of X_i / K over all the people i eliminated in that round. The winner receives an amount of money equal to the sum of the scores of all the rounds. Vasile knows everything there is to know about Python, so he cannot lose. He only wants to know the maximum amount he could win.\nWrite a Python program that reads from the keyboard the non-zero natural number N and, on the next line, the N strictly positive numbers of the other people, separated by spaces. It prints a single real number with 3 decimals: the maximum amount Vasile could win.",
+     "code": "Input:\n2\n6 6\n\nOutput:\n5.000",
+     "note": "Explanation of the example: in the first round only one opponent should leave (score 6 / 3 = 2), and in the second round the other one (score 6 / 2 = 3). 2 + 3 = 5. The printed paper asks for 3 decimals but shows just 5.",
+     "answer": "Description. In the best scenario exactly one person leaves in each round, in increasing order of the values X. So we sort X increasingly. The first person leaves when there are N + 1 people, the next one when there are N, and so on; the last one leaves when there are 2 (he and Vasile). The answer is the sum of X[i] / (N + 1 - i) for i = 0, ..., N - 1.\n\nWhy Greedy. In each round we eliminate the person with the smallest value among those still in the contest. The choice is made once and never changed.\n\nCorrectness.\n1. One person per round is best. If a round with K people eliminates several people, all their values are divided by K. If they leave one after another instead, the first is still divided by K and the others by smaller numbers, while the later rounds do not change. So the sum grows.\n2. The order must be increasing. The divisors are then N + 1, N, ..., 2 in this order. Suppose that a person with value x leaves just before one with value y, with x > y, and the divisors are K and K - 1. Swapping them changes the sum by (y/K + x/(K-1)) - (x/K + y/(K-1)) = (x - y)·(1/(K-1) - 1/K) > 0. So any order that is not increasing can be improved, and the increasing one is optimal: large values must be divided by small numbers.\n\nComplexity. Sorting costs O(N log N), and the sum costs O(N). In total O(N log N).",
+     "sol": "N = int(input())\nX = [float(v) for v in input().split()]    # the values of the opponents\nX.sort()\n\ntotal = 0           # the money won so far\nK = N + 1           # people in the current round, including Vasile\nfor value in X:\n    total += value / K\n    K -= 1          # one person leaves in every round\n\nprint(f\"{total:.3f}\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "2\n6 6\n",
+       "stdout": "5.000"
+      },
+      {
+       "name": "one opponent",
+       "stdin": "1\n7\n",
+       "stdout": "3.500"
+      },
+      {
+       "name": "not sorted",
+       "stdin": "3\n9 1 4\n",
+       "stdout": "6.083"
+      },
+      {
+       "name": "real values",
+       "stdin": "4\n2.5 0.5 10 3\n",
+       "stdout": "6.725"
+      }
+     ],
+     "rubric": [
+      "4p: short description of the algorithm and why it is Greedy",
+      "4p: argument that the choice is correct",
+      "2p: complexity stated and justified",
+      "4p: reading N and the values as real numbers",
+      "6p: sorting the values increasingly",
+      "7p: one person per round, with the right divisors N + 1, N, ..., 2",
+      "3p: printing the sum with 3 decimals"
+     ],
+     "refs": [
+      "s5 p10",
+      "c7 p13",
+      "s6 p1"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n²).\nAlice wants to change the password of her email account. She has a favourite string of n ASCII characters and a favourite number k. She builds a password from the string like this: she deletes characters so that in the string that remains, for any two characters on consecutive positions, the difference between their ASCII codes (in absolute value) is at least k. Alice wants the password to be the longest string that can be obtained in this way. Write a Python program that reads from the keyboard her favourite string (first line, non-empty) and the number k (second line, k ≥ 1) and prints a password of maximum length. She also wants to know whether the password of maximum length is unique or there are several different ones, so print on the second line one of the messages \"the optimal solution is unique\" / \"the optimal solution is not unique\".",
+     "code": "Input:\niepurasul_si_Alice_@.tara_minunilor\n15\n\nOutput:\neuas_s_Al@.tarau\nthe optimal solution is not unique",
+     "note": "Explanation: another password of the same length, 16, is euas_s_Al@.tar_u. Two passwords are different if they are different strings, not if the same string is obtained by deleting other positions.",
+     "answer": "Description. This is the longest increasing subsequence problem with another condition between neighbours. Let best[i] be the maximum length of a password that ends with the character s[i].\nbest[i] = 1 + max(best[j]) over all j < i with |code(s[i]) - code(s[j])| ≥ k; if there is no such j, best[i] = 1.\nprev[i] keeps the j that gave the maximum. The answer is the largest best[i], and the password is rebuilt backwards through prev.\nFor the second question, ways[i] is the number of different passwords of length best[i] that end with s[i]. It is the sum of ways[j] over the good positions j with best[j] = best[i] - 1. If the same character appears on several such positions, we use only the last one, because every password that ends in the earlier position can also be written ending in the later one. The optimum is unique when the sum of ways over the good end positions is 1.\n\nWhy Dynamic Programming. The best password ending in i is an extension of the best password ending in an earlier j, and the same best[j] is used by many positions i. We compute each value once and store it.\n\nCorrectness. In an optimal password that ends in i, let j be the position of the last but one character. The part up to j must have the maximum length best[j], otherwise we could replace it with a longer one that also ends in s[j], and the pair (j, i) would still be valid. We try all the j, so the maximum is right.\n\nComplexity. For each i we look at all j < i, twice: about n² steps, so O(n²) time and O(n) memory. The set of characters used in the second loop works in O(1) per step.",
+     "sol": "s = input()\nk = int(input())\nn = len(s)\n\ndef good(i, j):\n    # can s[i] and s[j] be neighbours in the password?\n    return abs(ord(s[i]) - ord(s[j])) >= k\n\nbest = [1] * n      # best[i] = maximum length of a password ending with s[i]\nprev = [-1] * n     # prev[i] = position of the character before s[i]\nfor i in range(n):\n    for j in range(i):\n        if good(i, j) and best[j] + 1 > best[i]:\n            best[i] = best[j] + 1\n            prev[i] = j\n\nways = [0] * n      # ways[i] = number of different best passwords ending with s[i]\nfor i in range(n):\n    if best[i] == 1:\n        ways[i] = 1\n    else:\n        seen = set()        # characters already used as the previous one\n        for j in range(i - 1, -1, -1):\n            if best[j] == best[i] - 1 and good(i, j) and s[j] not in seen:\n                ways[i] += ways[j]\n                seen.add(s[j])\n\nlongest = max(best)\ntotal = 0           # number of different passwords of maximum length\nseen = set()\nfor i in range(n - 1, -1, -1):\n    if best[i] == longest and s[i] not in seen:\n        total += ways[i]\n        seen.add(s[i])\n\npassword = \"\"\ni = best.index(longest)\nwhile i != -1:\n    password = s[i] + password\n    i = prev[i]\n\nprint(password)\nif total == 1:\n    print(\"the optimal solution is unique\")\nelse:\n    print(\"the optimal solution is not unique\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "iepurasul_si_Alice_@.tara_minunilor\n15\n",
+       "check": "s, k = 'iepurasul_si_Alice_@.tara_minunilor', 15\nassert len(lines) == 2, 'two lines: the password and the message'\np = lines[0]\nassert len(p) == 16, 'the maximum length is 16'\nassert all(abs(ord(a) - ord(b)) >= k for a, b in zip(p, p[1:])), 'two neighbours are too close'\ni = 0\nfor c in s:\n    if i < len(p) and p[i] == c: i += 1\nassert i == len(p), 'the password cannot be obtained by deleting characters'\nassert lines[1] == 'the optimal solution is not unique', 'wrong message'"
+      },
+      {
+       "name": "unique",
+       "stdin": "azbyc\n20\n",
+       "check": "s, k = 'azbyc', 20\nassert len(lines) == 2, 'two lines: the password and the message'\np = lines[0]\nassert len(p) == 5, 'the maximum length is 5'\nassert all(abs(ord(a) - ord(b)) >= k for a, b in zip(p, p[1:])), 'two neighbours are too close'\ni = 0\nfor c in s:\n    if i < len(p) and p[i] == c: i += 1\nassert i == len(p), 'the password cannot be obtained by deleting characters'\nassert lines[1] == 'the optimal solution is unique', 'wrong message'"
+      },
+      {
+       "name": "same password in two ways",
+       "stdin": "aab\n1\n",
+       "check": "s, k = 'aab', 1\nassert len(lines) == 2, 'two lines: the password and the message'\np = lines[0]\nassert len(p) == 2, 'the maximum length is 2'\nassert all(abs(ord(a) - ord(b)) >= k for a, b in zip(p, p[1:])), 'two neighbours are too close'\ni = 0\nfor c in s:\n    if i < len(p) and p[i] == c: i += 1\nassert i == len(p), 'the password cannot be obtained by deleting characters'\nassert lines[1] == 'the optimal solution is unique', 'wrong message'"
+      },
+      {
+       "name": "one character",
+       "stdin": "Q\n5\n",
+       "check": "s, k = 'Q', 5\nassert len(lines) == 2, 'two lines: the password and the message'\np = lines[0]\nassert len(p) == 1, 'the maximum length is 1'\nassert all(abs(ord(a) - ord(b)) >= k for a, b in zip(p, p[1:])), 'two neighbours are too close'\ni = 0\nfor c in s:\n    if i < len(p) and p[i] == c: i += 1\nassert i == len(p), 'the password cannot be obtained by deleting characters'\nassert lines[1] == 'the optimal solution is unique', 'wrong message'"
+      },
+      {
+       "name": "no two characters fit",
+       "stdin": "abcabc\n50\n",
+       "check": "s, k = 'abcabc', 50\nassert len(lines) == 2, 'two lines: the password and the message'\np = lines[0]\nassert len(p) == 1, 'the maximum length is 1'\nassert all(abs(ord(a) - ord(b)) >= k for a, b in zip(p, p[1:])), 'two neighbours are too close'\ni = 0\nfor c in s:\n    if i < len(p) and p[i] == c: i += 1\nassert i == len(p), 'the password cannot be obtained by deleting characters'\nassert lines[1] == 'the optimal solution is not unique', 'wrong message'"
+      },
+      {
+       "name": "all the same character",
+       "stdin": "zzzz\n3\n",
+       "check": "s, k = 'zzzz', 3\nassert len(lines) == 2, 'two lines: the password and the message'\np = lines[0]\nassert len(p) == 1, 'the maximum length is 1'\nassert all(abs(ord(a) - ord(b)) >= k for a, b in zip(p, p[1:])), 'two neighbours are too close'\ni = 0\nfor c in s:\n    if i < len(p) and p[i] == c: i += 1\nassert i == len(p), 'the password cannot be obtained by deleting characters'\nassert lines[1] == 'the optimal solution is unique', 'wrong message'"
+      }
+     ],
+     "rubric": [
+      "3p: what best[i] means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "2p: reading the string and k",
+      "8p: computing best with the condition on the ASCII codes",
+      "5p: remembering the previous position and rebuilding the password",
+      "5p: deciding correctly whether the password is unique and printing the message"
+     ],
+     "refs": [
+      "c8 p4",
+      "c8 p6",
+      "c3 p1"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4a",
+     "points": 25,
+     "q": "A pipe with a length of p metres (1 ≤ p ≤ 50) must be cut into at least two pieces whose lengths are divisors of its length. For example, a pipe of 4 metres can be cut into 4 pieces of 1 metre, 2 pieces of 2 metres, or 2 pieces of 1 metre and 1 piece of 2 metres, but it cannot be cut into a piece of 1 metre and a piece of 3 metres (3 is not a divisor of 4). Write a Python program that reads from the keyboard the natural number p and prints all the different ways in which a pipe of p metres can be cut correctly, and then how many there are. Two ways are the same if they are made of the same pieces in a different order: for 4 metres, 1+1+2, 1+2+1 and 2+1+1 are the same way.",
+     "code": "For p = 6 (in any order):\n3+3\n1+2+3\n2+2+2\n1+1+1+3\n1+1+2+2\n1+1+1+1+2\n1+1+1+1+1+1\nNumber of ways: 7",
+     "answer": "Description. The pieces are chosen one by one and kept in the list x. The possible values are the divisors of p smaller than p (a piece of length p would mean no cut at all, but at least two pieces are required). A new piece d must satisfy two conditions:\n- d ≥ the last piece chosen, so the pieces are in increasing order;\n- the total length does not pass p.\nWhen the total is exactly p, we print and count the solution. After the recursive call, `x.pop()` removes the piece so that the next divisor can be tried.\n\nWhy backtracking. All the solutions are required, they are lists built step by step, and their length is not known in advance. A partial solution that breaks a condition is abandoned at once.\n\nCorrectness. Every way of cutting has exactly one increasing order of its pieces, so the first condition removes the repeated ways without losing any. The lengths are positive, so a total that is already larger than p can never come back to p. The value 1 is a divisor of every p, so every branch that is kept can be completed.\n\nComplexity. Exponential in general, as for any program that prints all the solutions; the two conditions cut the useless branches early. For p = 1 there is no way to cut and the program prints 0.",
+     "sol": "p = int(input())\ndivisors = [d for d in range(1, p) if p % d == 0]    # p itself is not allowed: at least two pieces\nx = []           # the pieces cut so far, in increasing order\ncount = 0        # number of solutions\n\ndef back(used):\n    # used = total length of the pieces in x\n    global count\n    if used == p:\n        print(*x, sep=\"+\")\n        count += 1\n        return\n    for d in divisors:\n        if (len(x) == 0 or d >= x[-1]) and used + d <= p:\n            x.append(d)\n            back(used + d)\n            x.pop()\n\nback(0)\nprint(\"Number of ways:\", count)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "6\n",
+       "stdout": "3+3\n1+2+3\n2+2+2\n1+1+1+3\n1+1+2+2\n1+1+1+1+2\n1+1+1+1+1+1\nNumber of ways: 7",
+       "anyOrder": true
+      },
+      {
+       "name": "four metres",
+       "stdin": "4\n",
+       "stdout": "2+2\n1+1+2\n1+1+1+1\nNumber of ways: 3",
+       "anyOrder": true
+      },
+      {
+       "name": "one metre cannot be cut",
+       "stdin": "1\n",
+       "stdout": "Number of ways: 0"
+      },
+      {
+       "name": "a prime length",
+       "stdin": "7\n",
+       "stdout": "1+1+1+1+1+1+1\nNumber of ways: 1"
+      },
+      {
+       "name": "twelve metres",
+       "stdin": "12\n",
+       "stdout": "6+6\n2+4+6\n3+3+6\n4+4+4\n1+1+4+6\n1+2+3+6\n1+3+4+4\n2+2+2+6\n2+2+4+4\n2+3+3+4\n3+3+3+3\n1+1+1+3+6\n1+1+2+2+6\n1+1+2+4+4\n1+1+3+3+4\n1+2+2+3+4\n1+2+3+3+3\n2+2+2+2+4\n2+2+2+3+3\n1+1+1+1+2+6\n1+1+1+1+4+4\n1+1+1+2+3+4\n1+1+1+3+3+3\n1+1+2+2+2+4\n1+1+2+2+3+3\n1+2+2+2+2+3\n2+2+2+2+2+2\n1+1+1+1+1+1+6\n1+1+1+1+1+3+4\n1+1+1+1+2+2+4\n1+1+1+1+2+3+3\n1+1+1+2+2+2+3\n1+1+2+2+2+2+2\n1+1+1+1+1+1+2+4\n1+1+1+1+1+1+3+3\n1+1+1+1+1+2+2+3\n1+1+1+1+2+2+2+2\n1+1+1+1+1+1+1+1+4\n1+1+1+1+1+1+1+2+3\n1+1+1+1+1+1+2+2+2\n1+1+1+1+1+1+1+1+1+3\n1+1+1+1+1+1+1+1+2+2\n1+1+1+1+1+1+1+1+1+1+2\n1+1+1+1+1+1+1+1+1+1+1+1\nNumber of ways: 44",
+       "anyOrder": true
+      }
+     ],
+     "rubric": [
+      "4p: meaning of x[k], the values it can take, and why this is backtracking",
+      "4p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading p and computing its divisors, without p itself",
+      "6p: the recursive function with the loop over the divisors, adding and removing a piece",
+      "5p: increasing order (no repeated ways) and the total checked before going further",
+      "3p: printing in the form a+b+c and the final count"
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c5 p5"
+     ]
+    },
+    {
+     "id": "4b",
+     "points": 5,
+     "q": "State how a single instruction should be added to the program so that it prints only the ways of cutting that use exactly two different kinds of pieces.",
+     "code": "For p = 6:\n1+1+1+3\n1+1+2+2\n1+1+1+1+2\nNumber of ways: 3",
+     "answer": "We add one instruction as the first line of the block `if used == p:`, before the solution is printed and counted:\n`if len(set(x)) != 2: return`\nThe set keeps the distinct lengths, so its size is the number of kinds of pieces. The solution is complete at that point, so the test is exact, and the counter counts only what is printed. For p = 6 the ways that remain are 1+1+1+1+2, 1+1+1+3 and 1+1+2+2.",
+     "sol": "p = int(input())\ndivisors = [d for d in range(1, p) if p % d == 0]    # p itself is not allowed: at least two pieces\nx = []           # the pieces cut so far, in increasing order\ncount = 0        # number of solutions\n\ndef back(used):\n    # used = total length of the pieces in x\n    global count\n    if used == p:\n        if len(set(x)) != 2: return\n        print(*x, sep=\"+\")\n        count += 1\n        return\n    for d in divisors:\n        if (len(x) == 0 or d >= x[-1]) and used + d <= p:\n            x.append(d)\n            back(used + d)\n            x.pop()\n\nback(0)\nprint(\"Number of ways:\", count)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "6\n",
+       "stdout": "1+1+1+3\n1+1+2+2\n1+1+1+1+2\nNumber of ways: 3",
+       "anyOrder": true
+      },
+      {
+       "name": "twelve metres",
+       "stdin": "12\n",
+       "stdout": "3+3+6\n2+2+2+6\n2+2+4+4\n2+2+2+2+4\n2+2+2+3+3\n1+1+1+1+4+4\n1+1+1+3+3+3\n1+1+1+1+1+1+6\n1+1+2+2+2+2+2\n1+1+1+1+1+1+3+3\n1+1+1+1+2+2+2+2\n1+1+1+1+1+1+1+1+4\n1+1+1+1+1+1+2+2+2\n1+1+1+1+1+1+1+1+1+3\n1+1+1+1+1+1+1+1+2+2\n1+1+1+1+1+1+1+1+1+1+2\nNumber of ways: 16",
+       "anyOrder": true
+      },
+      {
+       "name": "a prime length",
+       "stdin": "5\n",
+       "stdout": "Number of ways: 0"
+      }
+     ],
+     "rubric": [
+      "3p: the right place, a complete solution, before both the printing and the counting",
+      "2p: the condition with the number of distinct values is correct"
+     ],
+     "refs": [
+      "c6 p6"
+     ]
+    }
+   ]
+  }
+ ]
+}

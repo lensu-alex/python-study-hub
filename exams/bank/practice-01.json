@@ -1,0 +1,304 @@
+{
+ "id": "practice-01",
+ "title": "Practice paper 1",
+ "kind": "practice",
+ "focus": "Practice paper in the style of the real written exam: grouping words in a dictionary, a recurrence with two calls on a third, the farthest stop, fewest stamps, seating with restrictions. Subject 1 is compulsory. Of Subjects 2, 3 and 4 solve at most two, of your choice. Explain every solution: short description, why it is that technique, correctness, complexity.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 2,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Write a function `by_ends` that receives a variable number of non-empty words made of lowercase letters and returns a dictionary of pairs {ends: list of words}. The key is the string made of the first and the last letter of a word. The list contains all the words received that have these ends, without duplicates, sorted alphabetically.\nFor example, the call `by_ends(\"level\", \"tree\", \"loyal\", \"tide\", \"apple\", \"tree\")` returns `{\"ll\": [\"level\", \"loyal\"], \"te\": [\"tide\", \"tree\"], \"ae\": [\"apple\"]}`.",
+     "answer": "The key of a word is `word[0] + word[-1]`; for a word with one letter both are the same letter. We append the word to the list of its key, if it is not there yet, and create the list the first time we meet the key. At the end every list is sorted.",
+     "sol": "def by_ends(*words):\n    result = {}      # first letter + last letter: list of words\n    for word in words:\n        key = word[0] + word[-1]\n        if key not in result:\n            result[key] = []\n        if word not in result[key]:\n            result[key].append(word)\n    for key in result:\n        result[key].sort()\n    return result\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "by_ends(\"level\", \"tree\", \"loyal\", \"tide\", \"apple\", \"tree\")",
+       "value": "{\"ll\": [\"level\", \"loyal\"], \"te\": [\"tide\", \"tree\"], \"ae\": [\"apple\"]}"
+      },
+      {
+       "name": "one letter",
+       "call": "by_ends(\"a\", \"ana\", \"b\")",
+       "value": "{\"aa\": [\"a\", \"ana\"], \"bb\": [\"b\"]}"
+      },
+      {
+       "name": "no words",
+       "call": "by_ends()",
+       "value": "{}"
+      }
+     ],
+     "rubric": [
+      "3p: header with `*args` and a loop over the words",
+      "3p: the key made of the first and the last letter",
+      "5p: the words grouped in a dictionary by key",
+      "2p: no duplicates",
+      "2p: lists sorted alphabetically and the dictionary returned"
+     ],
+     "refs": [
+      "c7 p3",
+      "c6 p14",
+      "c3 p4"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "`nums` is a list of natural numbers. Replace the dots in `odd_digits = [...]` with a list comprehension so that the list contains the numbers of `nums` whose digits are all odd. For example, for `nums = [135, 24, 7, 312, 99]` the list `odd_digits` is `[135, 7, 99]`.",
+     "answer": "`odd_digits = [x for x in nums if all(int(c) % 2 == 1 for c in str(x))]`\n`str(x)` gives the digits one by one and `all` checks the condition for every one of them. Testing only `x % 2 == 1` is wrong: 21 is odd but has an even digit.\nAnother variant: `[x for x in nums if set(str(x)) <= set(\"13579\")]`.",
+     "sol": "nums = [135, 24, 7, 312, 99]\nodd_digits = [x for x in nums if all(int(c) % 2 == 1 for c in str(x))]\nprint(odd_digits)\n",
+     "tests": [
+      {
+       "name": "the list",
+       "call": "odd_digits",
+       "value": "[135, 7, 99]"
+      },
+      {
+       "name": "printed",
+       "stdin": "",
+       "stdout": "[135, 7, 99]"
+      }
+     ],
+     "rubric": [
+      "2p: correct shape of the list comprehension",
+      "3p: the condition is checked for all the digits"
+     ],
+     "refs": [
+      "c5 p1",
+      "c3 p1"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Consider the recursive function below. Determine its complexity when it is called for a list L of n integers: `f(L, 0, n-1)`.",
+     "code": "def f(lst, p, u):\n    if u - p <= 1:\n        return lst[p]\n    k = (u - p + 1) // 3\n    return f(lst, p, p + k - 1) + f(lst, u - k + 1, u)",
+     "answer": "One call works on the positions p..u. It computes k, a third of their number, in O(1) and makes two recursive calls: one for the first third and one for the last third. The middle third is ignored. The list is not copied, only indices are passed.\nT(n) = 2T(n/3) + O(1), T(1) = T(2) = O(1).\nMaster Theorem: a = 2, b = 3, k = 0, p = 0. Since a = 2 > b^k = 1, T(n) = Θ(n^(log3 2)), which is about n^0.63.\nDirectly: after j levels there are 2^j calls, and there are log3(n) levels, so there are about 2^(log3 n) = n^(log3 2) calls.\nThe complexity is O(n^(log3 2)), less than O(n), because the function does not look at all the elements.",
+     "rubric": [
+      "4p: the recurrence T(n) = 2T(n/3) + O(1), with the remark that the list is not copied",
+      "3p: the constants a, b, k, p are identified, or the recursion is expanded level by level",
+      "3p: the conclusion O(n^(log3 2))"
+     ],
+     "refs": [
+      "cx p6",
+      "cx p11",
+      "c7 p19"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n log n).\nMara rides an electric scooter from kilometre 0 to kilometre D of a road. With a full battery the scooter can go at most R kilometres. At n places on the road there are charging points, given by their kilometre (natural numbers strictly between 0 and D, all different, in no particular order). At a charging point Mara can fill the battery completely. She leaves with a full battery and wants to stop as few times as possible. Write a Python program that reads from the keyboard D and R (on one line), n ≥ 1, and the n positions (on one line), and prints the minimum number of stops and, on the next line, the positions of the charging points where she stops, in the order of the route. If she cannot reach the end, the program prints \"Impossible\".",
+     "code": "Input:\n100 40\n5\n35 90 20 60 75\n\nOutput:\n2\n35 75",
+     "note": "In the example, from kilometre 0 she can reach at most 40, so she stops at 35. From there she can reach 75, and from 75 the end.",
+     "answer": "Description. Sort the charging points by their position. From the place where the battery was last filled, go as far as possible: stop at the last charging point that is at most R kilometres away. Repeat until the end D is in range. If no new charging point is in range and D is not either, the trip is impossible.\n\nWhy Greedy. At every step we choose the farthest charging point in range and never change it.\n\nCorrectness. Let g_1 be our first stop and take an optimal solution with the first stop o_1. o_1 is in range from the start, so o_1 ≤ g_1. Replace o_1 by g_1: the start can still reach g_1, and the next stop (or D) is not farther from g_1 than it was from o_1, so the plan is still correct and has the same number of stops. (If the next stop is not after g_1, it can simply be removed.) So some optimal solution starts with g_1, and the same argument works for the rest of the road. It also shows that if we get stuck, no solution exists.\n\nComplexity. Sorting costs O(n log n). Then the index moves over the sorted list only once: O(n). In total O(n log n).",
+     "sol": "D, R = [int(v) for v in input().split()]\nn = int(input())\npoints = [int(v) for v in input().split()]\npoints.sort()\n\nhere = 0           # where the battery was last filled\nstops = []         # the chosen charging points\ni = 0              # the first charging point not passed yet\npossible = True\nwhile D - here > R:\n    farthest = here\n    while i < n and points[i] - here <= R:\n        farthest = points[i]\n        i += 1\n    if farthest == here:          # no new charging point in range\n        possible = False\n        break\n    here = farthest\n    stops.append(here)\n\nif possible:\n    print(len(stops))\n    print(*stops)\nelse:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "100 40\n5\n35 90 20 60 75\n",
+       "check": "D, R, S = 100, 40, [35, 90, 20, 60, 75]\nassert lines[0] == '2', 'the minimum is 2 stops'\nstops = [int(v) for v in lines[1].split()] if len(lines) > 1 else []\nassert len(stops) == 2 and all(v in S for v in stops), 'wrong number of stops, or a stop that does not exist'\nway = [0] + stops + [D]\nassert all(0 <= b - a <= R for a, b in zip(way, way[1:])), 'the battery runs out'"
+      },
+      {
+       "name": "no stop needed",
+       "stdin": "30 30\n2\n10 20\n",
+       "check": "D, R, S = 30, 30, [10, 20]\nassert lines[0] == '0', 'the minimum is 0 stops'\nstops = [int(v) for v in lines[1].split()] if len(lines) > 1 else []\nassert len(stops) == 0 and all(v in S for v in stops), 'wrong number of stops, or a stop that does not exist'\nway = [0] + stops + [D]\nassert all(0 <= b - a <= R for a, b in zip(way, way[1:])), 'the battery runs out'"
+      },
+      {
+       "name": "impossible",
+       "stdin": "100 30\n3\n25 50 90\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "exactly the range",
+       "stdin": "90 30\n2\n60 30\n",
+       "check": "D, R, S = 90, 30, [60, 30]\nassert lines[0] == '2', 'the minimum is 2 stops'\nstops = [int(v) for v in lines[1].split()] if len(lines) > 1 else []\nassert len(stops) == 2 and all(v in S for v in stops), 'wrong number of stops, or a stop that does not exist'\nway = [0] + stops + [D]\nassert all(0 <= b - a <= R for a, b in zip(way, way[1:])), 'the battery runs out'"
+      },
+      {
+       "name": "the last part is too long",
+       "stdin": "50 20\n3\n10 20 25\n",
+       "stdout": "Impossible"
+      }
+     ],
+     "rubric": [
+      "4p: short description of the algorithm and why it is Greedy",
+      "4p: argument that the choice is correct",
+      "2p: complexity stated and justified",
+      "4p: reading the data in the given layout",
+      "6p: sorting the charging points",
+      "7p: the walk that chooses the farthest point in range, until D is in range",
+      "3p: the message \"Impossible\", the number of stops and their positions"
+     ],
+     "refs": [
+      "s5 p7",
+      "c7 p13",
+      "s6 p1"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(k·S).\nThe post office must put stamps worth exactly S lei on a parcel. It has stamps of k different values v_1, v_2, ..., v_k (natural numbers, at least 1), as many as needed of each value. Write a Python program that reads from the keyboard the numbers S ≥ 1 and k (on one line) and then the k values (on one line), and prints the minimum number of stamps with a total of exactly S and, on the next line, the values of the stamps used, in increasing order. If the exact sum cannot be made, the program prints \"Impossible\". The solution is not unique.",
+     "code": "Input:\n6 3\n1 3 4\n\nOutput:\n2\n3 3",
+     "answer": "Description. Let best[i] be the minimum number of stamps with the sum exactly i, or infinity if the sum cannot be made.\nbest[0] = 0\nbest[i] = 1 + min(best[i - v_j]) over all j with v_j ≤ i.\nlast[i] keeps the value of the stamp that gave the minimum. The answer is best[S]; the stamps are found by going from S to S - last[S] and so on, until 0.\n\nWhy Dynamic Programming. The problem for the sum i is solved from the same problem for smaller sums, and the same smaller sum is needed many times, so the results are stored.\n\nCorrectness. If the sum i can be made, some stamp v_j is the last one. The others make the sum i - v_j, and there must be as few of them as possible, otherwise a better choice for them would improve the whole. We try all the values v_j. If none leads to a sum that can be made, best[i] stays infinite, which is correct.\nThe Greedy idea \"always the largest stamp that fits\" is wrong: for S = 6 and values 1, 3, 4 it gives 4 + 1 + 1 (3 stamps), but 3 + 3 uses only 2.\n\nComplexity. S values are computed, each from at most k others: O(k·S) time and O(S) memory.",
+     "sol": "S, k = [int(v) for v in input().split()]\nvalues = [int(v) for v in input().split()]\n\nINF = float(\"inf\")\nbest = [0] + [INF] * S      # best[i] = fewest stamps with the sum i\nlast = [0] * (S + 1)        # last[i] = one stamp used for the sum i\nfor i in range(1, S + 1):\n    for v in values:\n        if v <= i and best[i - v] + 1 < best[i]:\n            best[i] = best[i - v] + 1\n            last[i] = v\n\nif best[S] == INF:\n    print(\"Impossible\")\nelse:\n    print(best[S])\n    used = []\n    i = S\n    while i > 0:\n        used.append(last[i])\n        i -= last[i]\n    used.sort()\n    print(*used)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "6 3\n1 3 4\n",
+       "check": "v = [1, 3, 4]\nassert lines[0] == '2', 'the minimum is 2 stamps'\nr = [int(x) for x in lines[1].split()]\nassert r == sorted(r), 'the stamps must be in increasing order'\nassert all(x in v for x in r), 'a value that does not exist'\nassert len(r) == 2 and sum(r) == 6, 'the stamps do not add up'"
+      },
+      {
+       "name": "impossible",
+       "stdin": "7 2\n4 6\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "one stamp",
+       "stdin": "5 2\n2 5\n",
+       "check": "v = [2, 5]\nassert lines[0] == '1', 'the minimum is 1 stamps'\nr = [int(x) for x in lines[1].split()]\nassert r == sorted(r), 'the stamps must be in increasing order'\nassert all(x in v for x in r), 'a value that does not exist'\nassert len(r) == 1 and sum(r) == 5, 'the stamps do not add up'"
+      },
+      {
+       "name": "not sorted",
+       "stdin": "27 3\n10 4 9\n",
+       "check": "v = [10, 4, 9]\nassert lines[0] == '3', 'the minimum is 3 stamps'\nr = [int(x) for x in lines[1].split()]\nassert r == sorted(r), 'the stamps must be in increasing order'\nassert all(x in v for x in r), 'a value that does not exist'\nassert len(r) == 3 and sum(r) == 27, 'the stamps do not add up'"
+      },
+      {
+       "name": "smaller than every stamp",
+       "stdin": "2 2\n3 8\n",
+       "stdout": "Impossible"
+      }
+     ],
+     "rubric": [
+      "3p: what the table means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "3p: reading the data in the given layout",
+      "8p: computing best[1..S], with sums that cannot be made treated correctly",
+      "6p: remembering the last stamp and rebuilding the solution",
+      "3p: printing the result in increasing order, or the message \"Impossible\""
+     ],
+     "refs": [
+      "c8 p3",
+      "c8 p6",
+      "c5 p8"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4a",
+     "points": 25,
+     "q": "At a wedding, n guests numbered from 1 to n sit on n chairs in a row. There are m pairs of guests who have quarrelled and must not sit next to each other. Write a Python program that reads from the keyboard n and m (on one line) and then the m pairs (one per line), and prints all the ways in which the guests can sit, one per line, as the guests from left to right separated by spaces. If there is no way, the program prints \"Impossible\".",
+     "code": "Input:\n4 2\n1 2\n3 4\n\nOutput:\n1 3 2 4\n1 4 2 3\n2 3 1 4\n2 4 1 3\n3 1 4 2\n3 2 4 1\n4 1 3 2\n4 2 3 1",
+     "answer": "Description. The chairs are filled from left to right: x[pos] is the guest on chair pos, a number from 1 to n. A guest can be put on the chair if he is not already seated (he is not in x[:pos]) and has not quarrelled with his left neighbour x[pos - 1]. When all the chairs are taken, we print the solution. The quarrels are kept in a matrix, so the test takes O(1).\n\nWhy backtracking. All the solutions are required. A solution is a list of n values chosen one after another, and a partial seating that breaks a rule is abandoned at once.\n\nCorrectness. A repeated guest or two enemies on neighbouring chairs remain in any continuation, so the cut branches contain no solution. It is enough to look at the left neighbour, because the right neighbour is checked when he is seated. Every seating is tried once, so it is printed once.\n\nComplexity. At most n! seatings, and all the good ones must be printed: exponential.",
+     "sol": "n, m = [int(v) for v in input().split()]\nquarrel = [[False] * (n + 1) for i in range(n + 1)]   # quarrel[a][b] = True if a and b must not be neighbours\nfor i in range(m):\n    a, b = [int(v) for v in input().split()]\n    quarrel[a][b] = True\n    quarrel[b][a] = True\nx = [0] * n         # x[pos] = the guest on chair pos\nfound = False       # becomes True at the first solution\n\ndef back(pos):\n    global found\n    for guest in range(1, n + 1):\n        if guest not in x[:pos] and (pos == 0 or not quarrel[x[pos - 1]][guest]):\n            x[pos] = guest\n            if pos == n - 1:\n                found = True\n                print(*x)\n            else:\n                back(pos + 1)\n\nback(0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "4 2\n1 2\n3 4\n",
+       "stdout": "1 3 2 4\n1 4 2 3\n2 3 1 4\n2 4 1 3\n3 1 4 2\n3 2 4 1\n4 1 3 2\n4 2 3 1",
+       "anyOrder": true
+      },
+      {
+       "name": "no quarrels",
+       "stdin": "3 0\n",
+       "stdout": "1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1",
+       "anyOrder": true
+      },
+      {
+       "name": "impossible",
+       "stdin": "3 2\n1 2\n2 3\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "one guest",
+       "stdin": "1 0\n",
+       "stdout": "1"
+      },
+      {
+       "name": "five guests",
+       "stdin": "5 3\n2 1\n5 3\n4 2\n",
+       "stdout": "1 3 2 5 4\n1 3 4 5 2\n1 4 3 2 5\n1 4 5 2 3\n1 5 2 3 4\n1 5 4 3 2\n2 3 1 4 5\n2 3 1 5 4\n2 3 4 1 5\n2 3 4 5 1\n2 5 1 3 4\n2 5 1 4 3\n2 5 4 1 3\n2 5 4 3 1\n3 1 4 5 2\n3 2 5 1 4\n3 2 5 4 1\n3 4 1 5 2\n4 1 3 2 5\n4 1 5 2 3\n4 3 1 5 2\n4 3 2 5 1\n4 5 1 3 2\n4 5 2 3 1\n5 1 4 3 2\n5 2 3 1 4\n5 2 3 4 1\n5 4 1 3 2",
+       "anyOrder": true
+      }
+     ],
+     "rubric": [
+      "4p: meaning of x[k], the values it can take, and why this is backtracking",
+      "4p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading the data and storing the quarrels in both directions",
+      "6p: the recursive function with the loop over the guests",
+      "5p: a guest is used once and has not quarrelled with the previous one",
+      "3p: printing the seating and the message \"Impossible\""
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c5 p12"
+     ]
+    },
+    {
+     "id": "4b",
+     "points": 5,
+     "q": "Guest 1 is the bride and wants to sit on the first chair. Change a single instruction of the program so that it prints only these solutions.",
+     "code": "For the example above:\n1 3 2 4\n1 4 2 3",
+     "answer": "The condition on a guest gets one more test: `if guest not in x[:pos] and (pos == 0 or not quarrel[x[pos - 1]][guest]):` becomes\n`if guest not in x[:pos] and (pos == 0 and guest == 1 or pos > 0 and not quarrel[x[pos - 1]][guest]):`\nOn the first chair only guest 1 is accepted; the other chairs work as before. The branches that start with another guest are cut at once. A simpler change with the same result is to replace the call `back(0)` with `x[0] = 1; back(1)`, but it fails for n = 1 and it is two instructions.",
+     "sol": "n, m = [int(v) for v in input().split()]\nquarrel = [[False] * (n + 1) for i in range(n + 1)]   # quarrel[a][b] = True if a and b must not be neighbours\nfor i in range(m):\n    a, b = [int(v) for v in input().split()]\n    quarrel[a][b] = True\n    quarrel[b][a] = True\nx = [0] * n         # x[pos] = the guest on chair pos\nfound = False       # becomes True at the first solution\n\ndef back(pos):\n    global found\n    for guest in range(1, n + 1):\n        if guest not in x[:pos] and (pos == 0 and guest == 1 or pos > 0 and not quarrel[x[pos - 1]][guest]):\n            x[pos] = guest\n            if pos == n - 1:\n                found = True\n                print(*x)\n            else:\n                back(pos + 1)\n\nback(0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "4 2\n1 2\n3 4\n",
+       "stdout": "1 3 2 4\n1 4 2 3",
+       "anyOrder": true
+      },
+      {
+       "name": "no quarrels",
+       "stdin": "4 0\n",
+       "stdout": "1 2 3 4\n1 2 4 3\n1 3 2 4\n1 3 4 2\n1 4 2 3\n1 4 3 2",
+       "anyOrder": true
+      },
+      {
+       "name": "impossible",
+       "stdin": "3 2\n1 2\n1 3\n",
+       "stdout": "Impossible"
+      }
+     ],
+     "rubric": [
+      "3p: the right instruction is found and changed (only one)",
+      "2p: the new condition is correct and explained"
+     ],
+     "refs": [
+      "c1 p8"
+     ]
+    }
+   ]
+  }
+ ]
+}

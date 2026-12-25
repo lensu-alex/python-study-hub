@@ -1,0 +1,5 @@
+/* Python hub colours: Python blue on the shared paper palette, with a yellow brand mark. */
+:root { --accent: #2a5f92; --accent-soft: #dce8f3; --accent-ink: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #8fc0ee; --accent-soft: #1d3144; --accent-ink: #0c1722; } }
+:root[data-theme="dark"] { --accent: #8fc0ee; --accent-soft: #1d3144; --accent-ink: #0c1722; }
+.brand-mark { background: #2a5f92; color: #ffd95a; }

@@ -1,0 +1,260 @@
+{
+ "id": "model-2023",
+ "title": "Model exam 2023",
+ "kind": "past",
+ "date": "2023 (model)",
+ "focus": "The official model of the written exam, published in 2023, translated into English. Original marks times 10. The formats of the input and output for Subjects 2-4 are ours. Subject 1 is compulsory. Of Subjects 2, 3 and 4 solve at most two, of your choice. Explain every solution: short description, why it is that technique, correctness, complexity.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 2,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Write a function `divisors` that receives a variable number of non-zero natural numbers and returns, for each number received as a parameter, the list of its prime divisors, as a dictionary with pairs of the form number: list of divisors. For example, the call `divisors(50, 21)` must return the dictionary `{50: [2, 5], 21: [3, 7]}`.",
+     "answer": "For each number x we use a copy, so that the key is not lost. We go through d = 2, 3, 4, ... while the copy is larger than 1. If d divides the copy, d is a prime divisor: we write it down once and divide the copy by d as many times as possible. Such a d is always prime, because its smaller prime factors were already removed from the copy.\nThe divisors come out in increasing order. The number 1 has no prime divisors, so its list is empty.\nAnother variant tests every d from 2 to x for `x % d == 0` and for being prime. It is slower, but on Subject 1 the complexity does not matter.",
+     "sol": "def divisors(*values):\n    result = {}          # number: list of its prime divisors\n    for x in values:\n        primes = []\n        rest = x         # what is left of x after the divisions\n        d = 2\n        while rest > 1:\n            if rest % d == 0:\n                primes.append(d)\n                while rest % d == 0:\n                    rest = rest // d\n            d += 1\n        result[x] = primes\n    return result\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "divisors(50, 21)",
+       "value": "{50: [2, 5], 21: [3, 7]}"
+      },
+      {
+       "name": "prime number, power and 1",
+       "call": "divisors(13, 64, 1)",
+       "value": "{13: [13], 64: [2], 1: []}"
+      },
+      {
+       "name": "no parameters",
+       "call": "divisors()",
+       "value": "{}"
+      }
+     ],
+     "rubric": [
+      "3p: header with `*args` and a loop over the parameters",
+      "7p: the prime divisors of a number, each once",
+      "3p: the dictionary with pairs number: list",
+      "2p: the number itself is kept as the key, and the dictionary is returned"
+     ],
+     "refs": [
+      "c7 p3",
+      "c6 p11",
+      "c2 p2"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "Replace the dots in `letters_10 = [...]` with an expression so that the list is initialised with the first 10 lowercase letters of the English alphabet.",
+     "answer": "`letters_10 = [chr(ord(\"a\") + i) for i in range(10)]`\n`ord(\"a\")` is the code of the letter a (97), and the codes of the lowercase letters are consecutive, so adding i and going back with `chr` gives the letters from a to j. The variant `[c for c in \"abcdefghij\"]` is also correct.",
+     "sol": "letters_10 = [chr(ord(\"a\") + i) for i in range(10)]\nprint(letters_10)\n",
+     "tests": [
+      {
+       "name": "the list",
+       "call": "letters_10",
+       "value": "['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']"
+      },
+      {
+       "name": "ten letters",
+       "call": "len(letters_10)",
+       "check": "assert got == 10"
+      }
+     ],
+     "rubric": [
+      "2p: correct shape of the list comprehension",
+      "3p: exactly the letters from a to j, as strings"
+     ],
+     "refs": [
+      "c5 p1",
+      "c3 p1"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Consider a recursive function whose complexity is given by the recurrence below. Determine the complexity of the function.",
+     "code": "T(1) = T(2) = 1\nT(n) = T(n/3) + 2, for n ≥ 3",
+     "note": "The printed paper says \"for n ≥ 1\" on the second line, which contradicts the first one. It must be n ≥ 3.",
+     "answer": "Master Theorem: a = 1 (one recursive call), b = 3 (the size is divided by 3), and the rest of the work is constant: 2 = Θ(n^0 · log^0 n), so k = 0 and p = 0.\nSince a = 1 = b^k = 3^0 and p > -1, T(n) = Θ(n^(log3 1) · log n) = Θ(log n).\nDirectly: T(n) = T(n/3) + 2 = T(n/9) + 4 = ... = T(n/3^j) + 2j. The recursion stops when n/3^j ≤ 2, that is, after about j = log3(n) steps, so T(n) ≈ 2·log3(n) + 1.\nThe complexity is O(log n). The base of the logarithm does not matter, because log3(n) = log2(n) / log2(3).",
+     "rubric": [
+      "3p: the constants a = 1, b = 3, k = 0, p = 0 (or the first steps of the expansion)",
+      "4p: the right case of the theorem, a = b^k (or the number of steps, log3(n))",
+      "3p: the conclusion O(log n)"
+     ],
+     "refs": [
+      "cx p6",
+      "c8 p6"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n log n).\nConsider n shows S_1, S_2, ..., S_n for which we know the time intervals [s_1, f_1), ..., [s_n, f_n), all on the same day. We have a single hall, in which only one show can take place at a time. Determine the maximum number of shows that can be scheduled without overlapping. A show S_j can be scheduled after the show S_i if s_j ≥ f_i. Justify the correctness of the program and its complexity.\nInput: n, then n lines with the natural numbers s_i and f_i (s_i < f_i). Output: the maximum number of shows and, on the second line, the indices of the scheduled shows (numbered from 1), in any order.",
+     "code": "Input:\n6\n10 12\n9 10\n11 13\n12 14\n9 15\n14 16\n\nOutput:\n4\n2 1 4 6",
+     "note": "The original paper does not fix the format of the input and output. The format and the example here are ours.",
+     "answer": "Description. Sort the shows increasingly by their finishing time. Take the first one. Then go through the others in this order and schedule a show if it starts at or after the moment when the last scheduled one finishes.\n\nWhy Greedy. At each step we take the show that finishes earliest among those that still fit, the choice that leaves the hall free as early as possible, and we never cancel it.\n\nCorrectness. Let g_1, g_2, ..., g_k be the shows chosen by the algorithm and o_1, o_2, ..., o_m an optimal schedule, both in order of time. g_1 finishes no later than o_1, because it finishes first of all. So replacing o_1 by g_1 gives a schedule that is still correct and has the same number of shows. Suppose that the first i shows are already the same. Then o_(i+1) starts after g_i finishes, so it was a candidate when g_(i+1) was chosen, and g_(i+1) finishes no later. We can replace it too. In the end the optimal schedule begins with all of g_1, ..., g_k. If it had one more show, that show would start after g_k finishes and the algorithm would have taken it. So k = m.\nOther rules fail: sorting by the starting time (a very long show may start first) or by the duration (a short show may overlap two others that are compatible).\n\nComplexity. Sorting costs O(n log n), and the loop costs O(n). In total O(n log n).",
+     "sol": "n = int(input())\nshows = []               # tuples (finish, start, index)\nfor i in range(1, n + 1):\n    s, f = [int(v) for v in input().split()]\n    shows.append((f, s, i))\nshows.sort()             # increasingly by the finishing time\n\nchosen = []              # indices of the scheduled shows\nfree_from = None         # the moment from which the hall is free\nfor f, s, i in shows:\n    if free_from is None or s >= free_from:\n        chosen.append(i)\n        free_from = f\n\nprint(len(chosen))\nprint(*chosen)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "6\n10 12\n9 10\n11 13\n12 14\n9 15\n14 16\n",
+       "check": "shows = [(10, 12), (9, 10), (11, 13), (12, 14), (9, 15), (14, 16)]\nassert lines[0] == '4', 'the maximum is 4'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 4, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      },
+      {
+       "name": "one show",
+       "stdin": "1\n10 11\n",
+       "check": "shows = [(10, 11)]\nassert lines[0] == '1', 'the maximum is 1'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 1, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      },
+      {
+       "name": "the early long show is a trap",
+       "stdin": "4\n8 20\n9 10\n10 11\n11 12\n",
+       "check": "shows = [(8, 20), (9, 10), (10, 11), (11, 12)]\nassert lines[0] == '3', 'the maximum is 3'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 3, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      },
+      {
+       "name": "the short show is a trap",
+       "stdin": "3\n8 12\n11 14\n13 18\n",
+       "check": "shows = [(8, 12), (11, 14), (13, 18)]\nassert lines[0] == '2', 'the maximum is 2'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 2, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      },
+      {
+       "name": "all at the same time",
+       "stdin": "3\n10 12\n10 12\n10 12\n",
+       "check": "shows = [(10, 12), (10, 12), (10, 12)]\nassert lines[0] == '1', 'the maximum is 1'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 1, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      }
+     ],
+     "rubric": [
+      "4p: short description of the algorithm and why it is Greedy",
+      "4p: argument that the choice is correct",
+      "2p: complexity stated and justified",
+      "4p: reading the intervals and keeping the index of each show",
+      "6p: sorting by the finishing time",
+      "7p: the loop that schedules a show when it starts after the last one finishes (with ≥)",
+      "3p: printing the number of shows and which they are"
+     ],
+     "refs": [
+      "s5 p7",
+      "c7 p15",
+      "c7 p16"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n²).\nDetermine an increasing subsequence of maximum length of a sequence t made of n integers.\nInput: n ≥ 1, then the n integers on one line. Output: the maximum length and, on the second line, one such subsequence. (A subsequence keeps the order of the elements, but they need not be neighbours in t. Here increasing means strictly increasing.)",
+     "code": "Input:\n8\n7 2 9 4 3 6 8 5\n\nOutput:\n4\n2 4 6 8",
+     "note": "The original paper does not fix the format of the input and output. The format and the example here are ours. 2 3 6 8 is also a correct answer.",
+     "answer": "Description. Let best[i] be the maximum length of an increasing subsequence that ends with t[i].\nbest[i] = 1 + max(best[j]) over all j < i with t[j] < t[i]; if there is no such j, best[i] = 1.\nprev[i] keeps the j that gave the maximum (or -1). The answer is the largest best[i]. The subsequence is rebuilt from that position backwards through prev, and then reversed.\n\nWhy Dynamic Programming. The solution that ends in i is built from the solutions of the same problem for smaller positions. best[j] is needed for many positions i, so it is computed once and stored.\n\nCorrectness. Take an optimal subsequence that ends in i. If it has more than one element, the element before t[i] is some t[j] with j < i and t[j] < t[i]. The part that ends in j must have the length best[j], otherwise a longer one could be put in its place. We try all the possible j, so the maximum is right. The longest subsequence ends somewhere, so the maximum over all i gives the answer.\nThe answer is the maximum of best, not best[n]: the best subsequence may end before the last element.\n\nComplexity. For each i we look at all j < i: n(n-1)/2 comparisons, so O(n²) time and O(n) memory.\nIf equal neighbours were allowed, only the condition would change, to t[j] ≤ t[i].",
+     "sol": "n = int(input())\nt = [int(v) for v in input().split()]\n\nbest = [1] * n      # best[i] = length of the longest increasing subsequence ending with t[i]\nprev = [-1] * n     # prev[i] = position of the element before t[i]\nfor i in range(n):\n    for j in range(i):\n        if t[j] < t[i] and best[j] + 1 > best[i]:\n            best[i] = best[j] + 1\n            prev[i] = j\n\nlongest = max(best)\nresult = []\ni = best.index(longest)\nwhile i != -1:\n    result.append(t[i])\n    i = prev[i]\nresult.reverse()\n\nprint(longest)\nprint(*result)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "8\n7 2 9 4 3 6 8 5\n",
+       "check": "t = [7, 2, 9, 4, 3, 6, 8, 5]\nassert lines[0] == '4', 'the maximum length is 4'\nr = [int(v) for v in lines[1].split()]\nassert len(r) == 4 and all(a < b for a, b in zip(r, r[1:])), 'not strictly increasing or not of the printed length'\ni = 0\nfor v in t:\n    if i < len(r) and r[i] == v: i += 1\nassert i == len(r), 'not a subsequence of t'"
+      },
+      {
+       "name": "one element",
+       "stdin": "1\n5\n",
+       "check": "t = [5]\nassert lines[0] == '1', 'the maximum length is 1'\nr = [int(v) for v in lines[1].split()]\nassert len(r) == 1 and all(a < b for a, b in zip(r, r[1:])), 'not strictly increasing or not of the printed length'\ni = 0\nfor v in t:\n    if i < len(r) and r[i] == v: i += 1\nassert i == len(r), 'not a subsequence of t'"
+      },
+      {
+       "name": "decreasing",
+       "stdin": "4\n9 7 4 1\n",
+       "check": "t = [9, 7, 4, 1]\nassert lines[0] == '1', 'the maximum length is 1'\nr = [int(v) for v in lines[1].split()]\nassert len(r) == 1 and all(a < b for a, b in zip(r, r[1:])), 'not strictly increasing or not of the printed length'\ni = 0\nfor v in t:\n    if i < len(r) and r[i] == v: i += 1\nassert i == len(r), 'not a subsequence of t'"
+      },
+      {
+       "name": "equal elements",
+       "stdin": "3\n3 3 3\n",
+       "check": "t = [3, 3, 3]\nassert lines[0] == '1', 'the maximum length is 1'\nr = [int(v) for v in lines[1].split()]\nassert len(r) == 1 and all(a < b for a, b in zip(r, r[1:])), 'not strictly increasing or not of the printed length'\ni = 0\nfor v in t:\n    if i < len(r) and r[i] == v: i += 1\nassert i == len(r), 'not a subsequence of t'"
+      },
+      {
+       "name": "negative numbers",
+       "stdin": "7\n-1 -5 0 -3 2 -2 10\n",
+       "check": "t = [-1, -5, 0, -3, 2, -2, 10]\nassert lines[0] == '4', 'the maximum length is 4'\nr = [int(v) for v in lines[1].split()]\nassert len(r) == 4 and all(a < b for a, b in zip(r, r[1:])), 'not strictly increasing or not of the printed length'\ni = 0\nfor v in t:\n    if i < len(r) and r[i] == v: i += 1\nassert i == len(r), 'not a subsequence of t'"
+      }
+     ],
+     "rubric": [
+      "3p: what the table means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "3p: reading n and the sequence",
+      "8p: computing best with the two loops and the condition t[j] < t[i]",
+      "6p: remembering the previous position and rebuilding the subsequence from the position of the maximum",
+      "3p: printing the length and the subsequence in the right order"
+     ],
+     "refs": [
+      "c8 p4",
+      "c8 p6",
+      "c5 p8"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4",
+     "points": 30,
+     "q": "Print all the permutations of the set A = {1, 2, ..., n}, where n is a non-zero natural number.\nInput: n. Output: one permutation per line, with the elements separated by spaces.",
+     "code": "Input:\n3\n\nOutput:\n1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1",
+     "answer": "Description. A permutation is built element by element: x[pos] is the element on position pos and can be 1, 2, ..., n. The only condition is that the value was not used on an earlier position. When all n positions are filled, we have a permutation and print it.\n\nWhy backtracking. All the solutions are required. Each one is a list of n values chosen step by step, and a partial list with a repeated value is abandoned at once. After a recursive call returns, the loop tries the next value on the same position.\n\nCorrectness. A list of n different values from {1, ..., n} is exactly a permutation. If a value is repeated in the first positions, it stays repeated in any continuation, so the cut branches contain no solution. Each position tries each value once, so every permutation is printed exactly once (and they come out in lexicographic order).\n\nComplexity. There are n! permutations with n elements each, so printing alone costs O(n · n!). Any program that generates them all is at least this slow.",
+     "sol": "n = int(input())\nx = [0] * n        # x[pos] = the element on position pos\n\ndef back(pos):\n    for v in range(1, n + 1):\n        if v not in x[:pos]:       # v was not used before\n            x[pos] = v\n            if pos == n - 1:\n                print(*x)\n            else:\n                back(pos + 1)\n\nback(0)\n",
+     "tests": [
+      {
+       "name": "n = 3",
+       "stdin": "3\n",
+       "stdout": "1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1",
+       "anyOrder": true
+      },
+      {
+       "name": "n = 1",
+       "stdin": "1\n",
+       "stdout": "1"
+      },
+      {
+       "name": "n = 5",
+       "stdin": "5\n",
+       "stdout": "1 2 3 4 5\n1 2 3 5 4\n1 2 4 3 5\n1 2 4 5 3\n1 2 5 3 4\n1 2 5 4 3\n1 3 2 4 5\n1 3 2 5 4\n1 3 4 2 5\n1 3 4 5 2\n1 3 5 2 4\n1 3 5 4 2\n1 4 2 3 5\n1 4 2 5 3\n1 4 3 2 5\n1 4 3 5 2\n1 4 5 2 3\n1 4 5 3 2\n1 5 2 3 4\n1 5 2 4 3\n1 5 3 2 4\n1 5 3 4 2\n1 5 4 2 3\n1 5 4 3 2\n2 1 3 4 5\n2 1 3 5 4\n2 1 4 3 5\n2 1 4 5 3\n2 1 5 3 4\n2 1 5 4 3\n2 3 1 4 5\n2 3 1 5 4\n2 3 4 1 5\n2 3 4 5 1\n2 3 5 1 4\n2 3 5 4 1\n2 4 1 3 5\n2 4 1 5 3\n2 4 3 1 5\n2 4 3 5 1\n2 4 5 1 3\n2 4 5 3 1\n2 5 1 3 4\n2 5 1 4 3\n2 5 3 1 4\n2 5 3 4 1\n2 5 4 1 3\n2 5 4 3 1\n3 1 2 4 5\n3 1 2 5 4\n3 1 4 2 5\n3 1 4 5 2\n3 1 5 2 4\n3 1 5 4 2\n3 2 1 4 5\n3 2 1 5 4\n3 2 4 1 5\n3 2 4 5 1\n3 2 5 1 4\n3 2 5 4 1\n3 4 1 2 5\n3 4 1 5 2\n3 4 2 1 5\n3 4 2 5 1\n3 4 5 1 2\n3 4 5 2 1\n3 5 1 2 4\n3 5 1 4 2\n3 5 2 1 4\n3 5 2 4 1\n3 5 4 1 2\n3 5 4 2 1\n4 1 2 3 5\n4 1 2 5 3\n4 1 3 2 5\n4 1 3 5 2\n4 1 5 2 3\n4 1 5 3 2\n4 2 1 3 5\n4 2 1 5 3\n4 2 3 1 5\n4 2 3 5 1\n4 2 5 1 3\n4 2 5 3 1\n4 3 1 2 5\n4 3 1 5 2\n4 3 2 1 5\n4 3 2 5 1\n4 3 5 1 2\n4 3 5 2 1\n4 5 1 2 3\n4 5 1 3 2\n4 5 2 1 3\n4 5 2 3 1\n4 5 3 1 2\n4 5 3 2 1\n5 1 2 3 4\n5 1 2 4 3\n5 1 3 2 4\n5 1 3 4 2\n5 1 4 2 3\n5 1 4 3 2\n5 2 1 3 4\n5 2 1 4 3\n5 2 3 1 4\n5 2 3 4 1\n5 2 4 1 3\n5 2 4 3 1\n5 3 1 2 4\n5 3 1 4 2\n5 3 2 1 4\n5 3 2 4 1\n5 3 4 1 2\n5 3 4 2 1\n5 4 1 2 3\n5 4 1 3 2\n5 4 2 1 3\n5 4 2 3 1\n5 4 3 1 2\n5 4 3 2 1",
+       "anyOrder": true
+      }
+     ],
+     "rubric": [
+      "5p: meaning of x[k], the values it can take, and why this is backtracking",
+      "5p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading n and preparing the list x",
+      "8p: the recursive function with the loop over 1..n",
+      "6p: the condition that a value was not used before",
+      "3p: printing a permutation when n elements are chosen"
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c8 p7"
+     ]
+    }
+   ]
+  }
+ ]
+}

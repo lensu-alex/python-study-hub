@@ -1,0 +1,316 @@
+{
+ "id": "past-2022-jan-2",
+ "title": "Exam January 2022 · paper 2",
+ "kind": "past",
+ "date": "20 January 2022",
+ "focus": "The real written exam of 20 January 2022, translated into English. Original marks times 10. Subject 1 is compulsory. Of Subjects 2, 3 and 4 solve at most two, of your choice. Explain every solution: short description, why it is that technique, correctness, complexity.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 2,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Write a function `palindrome` that receives a variable number of words made only of lowercase letters of the English alphabet and returns information about the words that are palindromes, as a dictionary of pairs {palindrome word: list of letters}. The key is the word received as a parameter, if it is a palindrome. The list contains the vowels of the word if it has more vowels than consonants, otherwise it contains the consonants of the word. In the lists each letter appears once, and the letters are sorted alphabetically.\nFor example, the call `palindrome(\"asa\", \"merem\", \"palindrom\")` returns `{\"asa\": [\"a\"], \"merem\": [\"m\", \"r\"]}`.",
+     "answer": "A word is a palindrome if it is equal to its reverse, `word[::-1]`. For each palindrome we collect the vowels and the consonants in two lists, with repetitions, and compare their lengths. The longer list wins, and in case of equality the consonants win (\"otherwise\"). `sorted(set(...))` removes the repeated letters and sorts them.\nThe comparison must use all the letters, not the distinct ones: \"asa\" has 2 vowels and 1 consonant, so its list is [\"a\"]. With sets we would compare 1 with 1 and wrongly get [\"s\"].",
+     "sol": "def palindrome(*words):\n    result = {}      # palindrome word: sorted list of letters\n    for word in words:\n        if word == word[::-1]:\n            vowels = [c for c in word if c in \"aeiou\"]\n            consonants = [c for c in word if c not in \"aeiou\"]\n            if len(vowels) > len(consonants):\n                result[word] = sorted(set(vowels))\n            else:\n                result[word] = sorted(set(consonants))\n    return result\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "palindrome(\"asa\", \"merem\", \"palindrom\")",
+       "value": "{\"asa\": [\"a\"], \"merem\": [\"m\", \"r\"]}"
+      },
+      {
+       "name": "equal numbers",
+       "call": "palindrome(\"abba\", \"noon\")",
+       "value": "{\"abba\": [\"b\"], \"noon\": [\"n\"]}"
+      },
+      {
+       "name": "several vowels",
+       "call": "palindrome(\"aerea\", \"a\", \"b\")",
+       "value": "{\"aerea\": [\"a\", \"e\"], \"a\": [\"a\"], \"b\": [\"b\"]}"
+      },
+      {
+       "name": "no palindromes",
+       "call": "palindrome(\"exam\", \"python\")",
+       "value": "{}"
+      }
+     ],
+     "rubric": [
+      "3p: header with `*args` and a loop over the words",
+      "3p: the palindrome test",
+      "4p: vowels and consonants separated and counted correctly",
+      "3p: the right list chosen, each letter once, sorted alphabetically",
+      "2p: the dictionary built and returned"
+     ],
+     "refs": [
+      "c7 p3",
+      "c3 p4",
+      "c6 p11"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "Replace the dots in `numbers = [...]` with a list comprehension so that, after it runs, the list contains the natural numbers made of exactly two digits that are neither perfect squares nor divisible by 7.",
+     "answer": "`numbers = [x for x in range(10, 100) if int(x ** 0.5) ** 2 != x and x % 7 != 0]`\n`int(x ** 0.5)` is the integer part of the square root; x is a perfect square exactly when the square of this value gives x back. \"Neither ... nor\" means that both conditions must hold, so they are joined with `and`.\nAnother variant lists the squares: `x not in [16, 25, 36, 49, 64, 81]`.",
+     "sol": "numbers = [x for x in range(10, 100) if int(x ** 0.5) ** 2 != x and x % 7 != 0]\nprint(numbers)\n",
+     "tests": [
+      {
+       "name": "the list",
+       "call": "numbers",
+       "value": "[x for x in range(10, 100) if x not in (14, 16, 21, 25, 28, 35, 36, 42, 49, 56, 63, 64, 70, 77, 81, 84, 91, 98)]"
+      },
+      {
+       "name": "how many",
+       "call": "len(numbers)",
+       "check": "assert got == 72, 'there are 72 such numbers'"
+      }
+     ],
+     "rubric": [
+      "2p: correct shape and the range of the two-digit numbers",
+      "2p: the perfect square test",
+      "1p: the divisibility test, joined with `and`"
+     ],
+     "refs": [
+      "c5 p1",
+      "c1 p6"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Consider the recursive function below. Determine its complexity when it is called for a list L of n integers: `f(L)`.",
+     "code": "def f(lst):\n    if len(lst) <= 2:\n        return min(lst)\n    k = len(lst) // 2\n    aux_1 = lst[:k]\n    aux_2 = lst[k+1:]\n    return min(f(aux_1), f(aux_2), lst[k])",
+     "answer": "The two slices copy about n/2 elements each, so together they cost Θ(n). There are two recursive calls, each on a list of about n/2 elements. The `min` of three values is O(1).\nT(n) = 2T(n/2) + Θ(n), T(1) = T(2) = O(1).\nMaster Theorem: a = 2, b = 2, k = 1, p = 0. Since a = b^k = 2 and p > -1, T(n) = Θ(n^(log2 2) · log n) = Θ(n log n).\nDirectly: every level of the recursion copies about n elements in total and there are log2(n) levels.\nThe complexity is O(n log n). If p and u were passed as indices instead of slicing, it would be O(n), the usual cost of finding a minimum.",
+     "rubric": [
+      "4p: the recurrence T(n) = 2T(n/2) + O(n), noticing that the slices copy the elements",
+      "3p: the constants a, b, k, p are identified, or the recursion is expanded level by level",
+      "3p: the conclusion O(n log n)"
+     ],
+     "refs": [
+      "cx p6",
+      "c5 p2",
+      "c6 p19"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n).\nThe canal Pythonic Way is very narrow, so only one water lily fits across it. Several water lilies lie along the canal, from the left end to the right end, and each has a non-zero natural number written on it: the maximum distance, in lilies, that a frog on it can jump. So if the lily with index i has the number k on it, a frog can jump from it to any of the lilies i + 1, i + 2, ..., i + k. The first lily, with index 1, is at the left end, and the last one, with index n, is at the right end. Lily the frog has decided to leave the canal. She wants to start on the first water lily, reach the last one (to see the whole canal once more) and only then get out, without any other jump. So that she has no time to change her mind, she wants to reach the last water lily with a minimum number of jumps.\nWrite a Python program that reads from the keyboard the numbers written on the n water lilies (on one line) and prints a route made of the indices of the lilies on which Lily must land, starting with the first one, with a minimum number of jumps. If there are several such routes, print any of them. The indices are separated by spaces.",
+     "code": "Input:\n2 3 1 5 3 2 2 5\n\nOutput:\n1 2 4 8",
+     "note": "Explanation: Lily needs at least 3 jumps. Another correct route is 1 3 4 8.",
+     "answer": "Description. From the lily i we can land on any of i + 1, ..., i + a[i]. If the last lily is among them, we jump there and stop. Otherwise we jump to the lily j in this range from which we can get farthest, that is, the one with the largest j + a[j]. We repeat until we arrive.\n\nWhy Greedy. At each jump we choose what looks best at that moment (the largest reach after the next jump) and we never come back.\n\nCorrectness. Call i + a[i] the reach of lily i. We show that after every jump our lily has the largest reach among all the lilies that can be reached with the same number of jumps or fewer. At the start this is clear. Suppose it holds for the current lily i. With one more jump, nobody can land beyond i + a[i]. The lilies between i + 1 and i + a[i] are exactly our candidates, and we choose the one with the largest reach. The lilies before i do not have a larger reach than i, by the assumption. So the property holds again after the jump. If some route gets to the last lily with t + 1 jumps, then after t jumps it stood on a lily whose reach covers the last one. Our lily after t jumps has at least the same reach, so we arrive with at most t + 1 jumps too.\n\nComplexity. O(n). The search range of a jump goes from i + 1 to i + a[i]. The lily chosen two jumps later is beyond i + a[i] (otherwise it would have been chosen instead of j), so every lily is looked at in at most two searches, about 2n steps in total.",
+     "sol": "a = [int(v) for v in input().split()]    # a[i] = longest jump from lily i (indices from 0)\nn = len(a)\n\nroute = [1]        # the route, with indices from 1\ni = 0              # the current lily\nwhile i < n - 1:\n    if i + a[i] >= n - 1:\n        i = n - 1                 # the last lily is in range\n    else:\n        best = i + 1              # the lily in range that gets farthest\n        for j in range(i + 1, i + a[i] + 1):\n            if j + a[j] > best + a[best]:\n                best = j\n        i = best\n    route.append(i + 1)\n\nprint(*route)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "2 3 1 5 3 2 2 5\n",
+       "check": "a = [2, 3, 1, 5, 3, 2, 2, 5]\nassert len(lines) == 1, 'one line'\nr = [int(v) for v in lines[0].split()]\nassert r[0] == 1 and r[-1] == len(a), 'the route goes from the first water lily to the last'\nassert all(1 <= y - x <= a[x - 1] for x, y in zip(r, r[1:])), 'a jump is not allowed'\nassert len(r) - 1 == 3, 'the minimum is 3 jumps'"
+      },
+      {
+       "name": "one lily",
+       "stdin": "4\n",
+       "check": "a = [4]\nassert len(lines) == 1, 'one line'\nr = [int(v) for v in lines[0].split()]\nassert r[0] == 1 and r[-1] == len(a), 'the route goes from the first water lily to the last'\nassert all(1 <= y - x <= a[x - 1] for x, y in zip(r, r[1:])), 'a jump is not allowed'\nassert len(r) - 1 == 0, 'the minimum is 0 jumps'"
+      },
+      {
+       "name": "one step at a time",
+       "stdin": "1 1 1 1\n",
+       "check": "a = [1, 1, 1, 1]\nassert len(lines) == 1, 'one line'\nr = [int(v) for v in lines[0].split()]\nassert r[0] == 1 and r[-1] == len(a), 'the route goes from the first water lily to the last'\nassert all(1 <= y - x <= a[x - 1] for x, y in zip(r, r[1:])), 'a jump is not allowed'\nassert len(r) - 1 == 3, 'the minimum is 3 jumps'"
+      },
+      {
+       "name": "one big jump",
+       "stdin": "9 1 1 1\n",
+       "check": "a = [9, 1, 1, 1]\nassert len(lines) == 1, 'one line'\nr = [int(v) for v in lines[0].split()]\nassert r[0] == 1 and r[-1] == len(a), 'the route goes from the first water lily to the last'\nassert all(1 <= y - x <= a[x - 1] for x, y in zip(r, r[1:])), 'a jump is not allowed'\nassert len(r) - 1 == 1, 'the minimum is 1 jumps'"
+      },
+      {
+       "name": "the longest jump is not the best",
+       "stdin": "3 4 1 1 1 1 1\n",
+       "check": "a = [3, 4, 1, 1, 1, 1, 1]\nassert len(lines) == 1, 'one line'\nr = [int(v) for v in lines[0].split()]\nassert r[0] == 1 and r[-1] == len(a), 'the route goes from the first water lily to the last'\nassert all(1 <= y - x <= a[x - 1] for x, y in zip(r, r[1:])), 'a jump is not allowed'\nassert len(r) - 1 == 3, 'the minimum is 3 jumps'"
+      },
+      {
+       "name": "two lilies",
+       "stdin": "1 1\n",
+       "check": "a = [1, 1]\nassert len(lines) == 1, 'one line'\nr = [int(v) for v in lines[0].split()]\nassert r[0] == 1 and r[-1] == len(a), 'the route goes from the first water lily to the last'\nassert all(1 <= y - x <= a[x - 1] for x, y in zip(r, r[1:])), 'a jump is not allowed'\nassert len(r) - 1 == 1, 'the minimum is 1 jumps'"
+      }
+     ],
+     "rubric": [
+      "4p: short description of the algorithm and why it is Greedy",
+      "4p: argument that the choice is correct",
+      "2p: complexity stated and justified",
+      "4p: reading the numbers and working correctly with indices from 1",
+      "6p: the loop that jumps until the last lily is reached",
+      "7p: choosing the landing lily with the largest j + a[j] among those in range, and going straight to the last lily when it is in range",
+      "3p: printing the route, including the first and the last lily"
+     ],
+     "refs": [
+      "s5 p10",
+      "c8 p9",
+      "s6 p1"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(m·n).\nThe little cricket has decided to be hard-working this summer and to gather seeds for the winter by himself, without asking the ants for any. He gathers seeds on a field shaped like a rectangular board with m rows and n columns, made of cells that contain either seeds or ants. When he enters a cell with seeds, he takes all of them. In the other cells he meets ants, who ask him to give back seeds they lent him last summer. He can pass through a cell with ants only if he has enough seeds to give them what they ask for.\nThe cricket starts in the top right corner and can move only west, south or south-west, to a neighbouring cell. He can stop in any cell of the last row and build his winter shelter there. Write a Python program that reads from the keyboard the sizes m and n of the board (on one line) and then, for each cell (i, j), i = 1..m, j = 1..n, a value c_ij:\n- if c_ij ≥ 0, there are c_ij seeds in the cell;\n- if c_ij < 0, there are ants in the cell and they ask for -c_ij seeds.\nThe program prints a path on which the cricket gathers a maximum number of seeds, in the form shown in the example. It is guaranteed that the top right cell has no ants and that at least one correct path exists.",
+     "code": "Input:\n4 4\n5 2 3 1\n-14 7 1 -2\n1 -10 -3 15\n-1 6 12 2\n\nOutput:\nMaximum 20 seeds on the path\n1 4\n1 3\n2 3\n3 3\n4 3\n4 2",
+     "note": "Explanation: the path (1,4), (2,4), (3,4), (4,4), (4,3), (4,2) has the sum 1 + (-2) + 15 + 2 + 12 + 6 = 34, but it is not valid, because the cricket has one seed when he reaches (2,4) and the ants ask for two.",
+     "answer": "Description. Let best[i][j] be the maximum number of seeds the cricket can have after passing through cell (i, j), or -1 if he cannot get there.\nbest[1][n] = c[1][n]\nFor the other cells: from = max(best[i][j+1], best[i-1][j], best[i-1][j+1]), over the cells that exist. These are the three cells from which he can come (moving west, south or south-west). If from ≥ 0 and from + c[i][j] ≥ 0, then best[i][j] = from + c[i][j]; otherwise best[i][j] = -1.\nThe rows are computed from top to bottom and each row from right to left. The answer is the maximum on the last row. The matrix prev keeps the cell he came from, and the path is rebuilt backwards.\n\nWhy Dynamic Programming. The result of a cell is computed from the results of the same problem for three neighbouring cells, and each result is used by several cells, so it is stored.\n\nCorrectness. The more seeds he has when he arrives, the better: he can pass wherever he could pass with fewer seeds, and the total is larger. So only the maximum matters for each neighbour. We try all three ways of arriving. The condition \"enough seeds for the ants\" is exactly from + c[i][j] ≥ 0.\nThe check must be made in every cell. In the example the path along the last column has the sum 34, but it is not allowed: the cricket has 1 seed in cell (2, 4) and the ants ask for 2.\n\nComplexity. There are m·n cells with O(1) work each: O(m·n) time and memory. The path has at most m + n - 1 cells.",
+     "sol": "m, n = [int(v) for v in input().split()]\nc = [[int(v) for v in input().split()] for i in range(m)]\n\nbest = [[-1] * n for i in range(m)]      # best[i][j] = most seeds after cell (i, j), -1 = cannot get there\nprev = [[None] * n for i in range(m)]    # prev[i][j] = the cell he came from\nbest[0][n - 1] = c[0][n - 1]\n\nfor i in range(m):\n    for j in range(n - 1, -1, -1):\n        if (i, j) == (0, n - 1):\n            continue\n        seeds = -1                       # most seeds he can bring into (i, j)\n        for i2, j2 in [(i, j + 1), (i - 1, j), (i - 1, j + 1)]:\n            if i2 >= 0 and j2 < n and best[i2][j2] > seeds:\n                seeds = best[i2][j2]\n                prev[i][j] = (i2, j2)\n        if seeds >= 0 and seeds + c[i][j] >= 0:\n            best[i][j] = seeds + c[i][j]\n\nend = 0                                  # the best column on the last row\nfor j in range(n):\n    if best[m - 1][j] > best[m - 1][end]:\n        end = j\n\nprint(\"Maximum\", best[m - 1][end], \"seeds on the path\")\npath = []\ncell = (m - 1, end)\nwhile cell is not None:\n    path.append(cell)\n    cell = prev[cell[0]][cell[1]]\npath.reverse()\nfor i, j in path:\n    print(i + 1, j + 1)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "4 4\n5 2 3 1\n-14 7 1 -2\n1 -10 -3 15\n-1 6 12 2\n",
+       "check": "a = [[5, 2, 3, 1], [-14, 7, 1, -2], [1, -10, -3, 15], [-1, 6, 12, 2]]\nm, n = len(a), len(a[0])\nassert lines[0] == 'Maximum 20 seeds on the path', 'the maximum is 20'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (1, n), 'the path starts in the top right corner'\nassert path[-1][0] == m, 'the path must end on the last row'\nseeds = 0\nfor i, (r, c) in enumerate(path):\n    assert 1 <= r <= m and 1 <= c <= n, 'outside the field'\n    if i: assert (r - path[i-1][0], c - path[i-1][1]) in ((0, -1), (1, 0), (1, -1)), 'only west, south and south-west are allowed'\n    seeds += a[r - 1][c - 1]\n    assert seeds >= 0, f'not enough seeds for the ants in ({r}, {c})'\nassert seeds == 20, 'the path does not collect the printed number of seeds'"
+      },
+      {
+       "name": "one row",
+       "stdin": "1 3\n4 -3 5\n",
+       "check": "a = [[4, -3, 5]]\nm, n = len(a), len(a[0])\nassert lines[0] == 'Maximum 6 seeds on the path', 'the maximum is 6'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (1, n), 'the path starts in the top right corner'\nassert path[-1][0] == m, 'the path must end on the last row'\nseeds = 0\nfor i, (r, c) in enumerate(path):\n    assert 1 <= r <= m and 1 <= c <= n, 'outside the field'\n    if i: assert (r - path[i-1][0], c - path[i-1][1]) in ((0, -1), (1, 0), (1, -1)), 'only west, south and south-west are allowed'\n    seeds += a[r - 1][c - 1]\n    assert seeds >= 0, f'not enough seeds for the ants in ({r}, {c})'\nassert seeds == 6, 'the path does not collect the printed number of seeds'"
+      },
+      {
+       "name": "the ants block the short way",
+       "stdin": "3 3\n1 5 0\n9 9 -1\n0 -20 50\n",
+       "check": "a = [[1, 5, 0], [9, 9, -1], [0, -20, 50]]\nm, n = len(a), len(a[0])\nassert lines[0] == 'Maximum 23 seeds on the path', 'the maximum is 23'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (1, n), 'the path starts in the top right corner'\nassert path[-1][0] == m, 'the path must end on the last row'\nseeds = 0\nfor i, (r, c) in enumerate(path):\n    assert 1 <= r <= m and 1 <= c <= n, 'outside the field'\n    if i: assert (r - path[i-1][0], c - path[i-1][1]) in ((0, -1), (1, 0), (1, -1)), 'only west, south and south-west are allowed'\n    seeds += a[r - 1][c - 1]\n    assert seeds >= 0, f'not enough seeds for the ants in ({r}, {c})'\nassert seeds == 23, 'the path does not collect the printed number of seeds'"
+      },
+      {
+       "name": "one cell",
+       "stdin": "1 1\n0\n",
+       "check": "a = [[0]]\nm, n = len(a), len(a[0])\nassert lines[0] == 'Maximum 0 seeds on the path', 'the maximum is 0'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (1, n), 'the path starts in the top right corner'\nassert path[-1][0] == m, 'the path must end on the last row'\nseeds = 0\nfor i, (r, c) in enumerate(path):\n    assert 1 <= r <= m and 1 <= c <= n, 'outside the field'\n    if i: assert (r - path[i-1][0], c - path[i-1][1]) in ((0, -1), (1, 0), (1, -1)), 'only west, south and south-west are allowed'\n    seeds += a[r - 1][c - 1]\n    assert seeds >= 0, f'not enough seeds for the ants in ({r}, {c})'\nassert seeds == 0, 'the path does not collect the printed number of seeds'"
+      },
+      {
+       "name": "everything is given away",
+       "stdin": "2 2\n0 3\n-3 -9\n",
+       "check": "a = [[0, 3], [-3, -9]]\nm, n = len(a), len(a[0])\nassert lines[0] == 'Maximum 0 seeds on the path', 'the maximum is 0'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (1, n), 'the path starts in the top right corner'\nassert path[-1][0] == m, 'the path must end on the last row'\nseeds = 0\nfor i, (r, c) in enumerate(path):\n    assert 1 <= r <= m and 1 <= c <= n, 'outside the field'\n    if i: assert (r - path[i-1][0], c - path[i-1][1]) in ((0, -1), (1, 0), (1, -1)), 'only west, south and south-west are allowed'\n    seeds += a[r - 1][c - 1]\n    assert seeds >= 0, f'not enough seeds for the ants in ({r}, {c})'\nassert seeds == 0, 'the path does not collect the printed number of seeds'"
+      }
+     ],
+     "rubric": [
+      "3p: what the table means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "3p: reading m, n and the matrix",
+      "8p: filling the matrix in the right order (rows downwards, columns from right to left), with the borders treated",
+      "6p: cells that cannot be reached because there are not enough seeds",
+      "3p: choosing the end on the last row and printing the path from start to end"
+     ],
+     "refs": [
+      "c5 p11",
+      "c5 p12",
+      "c8 p3"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4a",
+     "points": 25,
+     "q": "A natural number is called p-bounded (0 ≤ p ≤ 9) if the absolute value of the difference between any two of its digits is at most p. For example, 27383 is 6-bounded and 2022 is 2-bounded. Write a Python program that reads from the keyboard the natural numbers p and c (on one line) and prints all the p-bounded natural numbers made of non-zero digits whose sum of digits is c, one per line, or the message \"Impossible\" if there is no such number.",
+     "code": "For p = 3 and c = 6 there are 30 numbers (in any order):\n111111\n11112\n11121\n1113\n11211\n1122\n1131\n114\n12111\n1212\n1221\n123\n1311\n132\n141\n21111\n2112\n2121\n213\n2211\n222\n231\n24\n3111\n312\n321\n33\n411\n42\n6",
+     "answer": "Description. The number is built digit by digit in the list x, with digits from 1 to 9. After adding a digit we check:\n- the sum of the digits does not pass c;\n- the largest digit minus the smallest one is at most p.\nIf both hold and the sum is exactly c, the number is a solution and we print it. If the sum is smaller, we add another digit. `x.pop()` removes the digit before the next one is tried.\n\nWhy backtracking. All the solutions are required and a solution is a list built step by step. Its length is not fixed, so we stop when the sum is reached. A partial number that breaks a condition is abandoned at once.\n\nCorrectness. All the digits are at least 1, so the sum only grows: once it passes c it cannot come back, and once it is equal to c nothing can be added. \"Any two digits differ by at most p\" is the same as \"maximum - minimum ≤ p\", and adding digits can only make this difference larger. So the branches cut contain no solution. Different digits on some position give different numbers, so nothing is printed twice.\n\nComplexity. Exponential: for p = 9 and small c there are about 2^(c-1) numbers, and all must be printed. Because the digits are positive, the recursion has at most c levels.\nFor c ≥ 1 the number 11...1 is always a solution, so \"Impossible\" appears only for c = 0.",
+     "sol": "p, c = [int(v) for v in input().split()]\nx = []            # the digits of the number built so far\nfound = False     # becomes True at the first solution\n\ndef back(total):\n    # total = the sum of the digits in x\n    global found\n    for digit in range(1, 10):\n        x.append(digit)\n        if total + digit <= c and max(x) - min(x) <= p:\n            if total + digit == c:\n                found = True\n                print(*x, sep=\"\")\n            else:\n                back(total + digit)\n        x.pop()\n\nback(0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "3 6\n",
+       "stdout": "111111\n11112\n11121\n1113\n11211\n1122\n1131\n114\n12111\n1212\n1221\n123\n1311\n132\n141\n21111\n2112\n2121\n213\n2211\n222\n231\n24\n3111\n312\n321\n33\n411\n42\n6",
+       "anyOrder": true
+      },
+      {
+       "name": "equal digits",
+       "stdin": "0 4\n",
+       "stdout": "1111\n22\n4"
+      },
+      {
+       "name": "impossible",
+       "stdin": "5 0\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "sum 10",
+       "stdin": "9 10\n",
+       "check": "want = 511\nassert len(lines) == len(set(lines)) == want, f'there are {want} numbers'\nassert all(sum(int(d) for d in l) == 10 and '0' not in l for l in lines)"
+      },
+      {
+       "name": "p = 1",
+       "stdin": "1 7\n",
+       "stdout": "1111111\n111112\n111121\n111211\n11122\n112111\n11212\n11221\n121111\n12112\n12121\n12211\n1222\n211111\n21112\n21121\n21211\n2122\n22111\n2212\n2221\n223\n232\n322\n34\n43\n7",
+       "anyOrder": true
+      }
+     ],
+     "rubric": [
+      "4p: meaning of x[k], the values it can take, and why this is backtracking",
+      "4p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading p and c, preparing the list and the flag",
+      "6p: the recursive function with the loop over the digits 1..9, adding and removing a digit",
+      "5p: the sum and the difference checked for partial solutions",
+      "3p: printing when the sum is c, and the message \"Impossible\""
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c5 p5"
+     ]
+    },
+    {
+     "id": "4b",
+     "points": 5,
+     "q": "State how a single instruction of the program should be changed so that it prints only the p-bounded numbers made of non-zero digits whose sum of digits is c and whose first digit is equal to the last one.",
+     "code": "For p = 3 and c = 6:\n111111\n11121\n11211\n1131\n12111\n1221\n1311\n141\n2112\n222\n33\n6",
+     "answer": "Only the test for a complete solution changes: `if total + digit == c:` becomes `if total + digit == c and x[0] == x[-1]:`.\nWhen the test fails for a complete number, the program goes on the `else` branch and calls back with a sum that is already c. That call prints nothing, because any digit would pass c, so the result is still correct.\nThe condition can be checked only at the end, because the last digit is not known earlier. A number with one digit, such as 6, has the first digit equal to the last.",
+     "sol": "p, c = [int(v) for v in input().split()]\nx = []            # the digits of the number built so far\nfound = False     # becomes True at the first solution\n\ndef back(total):\n    # total = the sum of the digits in x\n    global found\n    for digit in range(1, 10):\n        x.append(digit)\n        if total + digit <= c and max(x) - min(x) <= p:\n            if total + digit == c and x[0] == x[-1]:\n                found = True\n                print(*x, sep=\"\")\n            else:\n                back(total + digit)\n        x.pop()\n\nback(0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "3 6\n",
+       "stdout": "111111\n11121\n11211\n1131\n12111\n1221\n1311\n141\n2112\n222\n33\n6",
+       "anyOrder": true
+      },
+      {
+       "name": "sum 7, p = 1",
+       "stdin": "1 7\n",
+       "stdout": "1111111\n111121\n111211\n112111\n11221\n121111\n12121\n12211\n21112\n2122\n2212\n232\n7",
+       "anyOrder": true
+      },
+      {
+       "name": "sum 1",
+       "stdin": "4 1\n",
+       "stdout": "1"
+      }
+     ],
+     "rubric": [
+      "3p: the right instruction is found and changed (only one)",
+      "2p: the new condition is correct and explained"
+     ],
+     "refs": [
+      "c5 p2"
+     ]
+    }
+   ]
+  }
+ ]
+}

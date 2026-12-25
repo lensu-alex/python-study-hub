@@ -1,0 +1,23 @@
+// Theory questions for lecture 8.
+window.PA_THEORY = (window.PA_THEORY || []).concat([
+  ["What are the five properties of an algorithm?", "Correctness, determinism, generality, clarity and finiteness.", 8, 1],
+  ["What does the complexity of an algorithm measure?", "The resources it needs, time and memory, as a function of the size of the input.", 8, 1],
+  ["Why do we count operations and not seconds?", "Seconds depend on the computer, the language and the system. The number of operations depends only on the algorithm and the input.", 8, 1],
+  ["What is an optimal algorithm?", "One that ends after the smallest possible number of steps for that problem.", 8, 1],
+  ["What counts as an elementary operation?", "Assignments, arithmetic, comparisons (decisions), jumps, and reading or writing one value.", 8, 2],
+  ["What is the cost of a loop?", "The number of repetitions times the cost of the body.", 8, 2],
+  ["When do costs add, and when do they multiply?", "Consecutive blocks add, so the largest one decides. Nested loops multiply.", 8, 2],
+  ["Why is `for x in s: t.count(x)` not linear?", "`count` goes through all of t, so the cost is O(n·m), where n and m are the two lengths.", 8, 2],
+  ["Is a comprehension faster than a loop in Big-O terms?", "No. It makes the same number of steps. Only the constant may be smaller.", 8, 3],
+  ["Which two rules simplify an expression inside O?", "Drop the constants, and keep only the dominant term. For example 3n² + 5n + 7 becomes n².", 8, 4],
+  ["What is 1 + 2 + ... + (n-1), and where does it appear?", "n(n-1)/2, which is O(n²). It counts all pairs, for example the comparisons of the exchange sort.", 8, 4],
+  ["Find the distinct values of a list. How do the list and the set versions differ?", "With `x not in result` on a list the worst case is O(n²). With a set it is O(n) on average, using extra memory.", 8, 5],
+  ["Why is the sum of the digits of n O(log n)?", "Each step removes one digit, and n has [log10 n] + 1 digits.", 8, 5],
+  ["Give the common complexity classes in increasing order.", "O(1), O(log n), O(n), O(n log n), O(n²), O(n^k) with k > 2, O(2^n).", 8, 6],
+  ["Give an example of a logarithmic and of an n log n algorithm.", "Binary search is O(log n). Merge sort and Python's sort are O(n log n).", 8, 6],
+  ["Which problems have exponential complexity?", "For example generating all subsets of a set with n elements: there are 2^n of them.", 8, 6],
+  ["Why can a program not be faster than reading its input?", "Every value has to be read, and that is already O(n). The same holds for writing the output.", 8, 7],
+  ["Binary search is O(log n). Why is a program that uses it once O(n)?", "The program must first read the n elements of the list, and this dominates.", 8, 7],
+  ["What is the difference between a doubling variable and doubling work?", "A loop variable that doubles up to n gives O(log n) steps. An inner loop whose length doubles n times gives O(2^n).", 8, 8],
+  ["What is the two pointers method, and why is it O(n)?", "One index moves from the left, one from the right, until they meet. Each moves in one direction only, so together they make at most about n steps.", 8, 9],
+]);

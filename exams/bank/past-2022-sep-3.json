@@ -1,0 +1,303 @@
+{
+ "id": "past-2022-sep-3",
+ "title": "Exam September 2022 · paper 3",
+ "kind": "past",
+ "date": "2 September 2022",
+ "focus": "The real written exam of 2 September 2022 (resit and mark-improvement session), translated into English. Original marks times 10. Same as paper 1 except for Subject 1. Subject 1 is compulsory. Of Subjects 2, 3 and 4 solve at most two, of your choice. Explain every solution: short description, why it is that technique, correctness, complexity.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 2,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Write a function `numbers` that receives a variable number of non-zero natural numbers and returns information about them as a dictionary of pairs {nonzero_average: list of numbers}. The list contains the numbers received as parameters whose non-zero digits have the same arithmetic mean, and the key is a real number, the value of that mean. The lists contain no duplicates and are sorted in increasing order.\nFor example, the call `numbers(82375, 202, 51, 73, 3456, 2855, 1302, 108, 153)` returns `{2.0: [202, 1302], 3.0: [51, 153], 4.5: [108, 3456], 5.0: [73, 2855, 82375]}`.",
+     "answer": "For each number we keep only its non-zero digits (from `str(x)`) and compute their mean. A non-zero number has at least one non-zero digit, so we never divide by 0. The mean is the key of the dictionary: the number is appended to the list of that key if it is not there yet. At the end the lists are sorted in increasing order.\nCheck on 108: the non-zero digits are 1 and 8, the mean is 9 / 2 = 4.5. A common mistake is to divide by the total number of digits, 3.",
+     "sol": "def numbers(*values):\n    result = {}     # mean of the non-zero digits: list of numbers\n    for x in values:\n        digits = [int(c) for c in str(x) if c != \"0\"]\n        mean = sum(digits) / len(digits)\n        if mean not in result:\n            result[mean] = []\n        if x not in result[mean]:\n            result[mean].append(x)\n    for mean in result:\n        result[mean].sort()\n    return result\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "numbers(82375, 202, 51, 73, 3456, 2855, 1302, 108, 153)",
+       "value": "{2.0: [202, 1302], 3.0: [51, 153], 4.5: [108, 3456], 5.0: [73, 2855, 82375]}"
+      },
+      {
+       "name": "zeros do not count",
+       "call": "numbers(700, 7, 70, 7)",
+       "value": "{7.0: [7, 70, 700]}"
+      },
+      {
+       "name": "no parameters",
+       "call": "numbers()",
+       "value": "{}"
+      }
+     ],
+     "rubric": [
+      "3p: header with `*args` and a loop over the parameters",
+      "5p: the mean of the non-zero digits, divided by how many non-zero digits there are",
+      "4p: numbers grouped in a dictionary by their mean",
+      "3p: no duplicates, lists sorted in increasing order, the dictionary returned"
+     ],
+     "refs": [
+      "c7 p3",
+      "c6 p14",
+      "c7 p14"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "Replace the dots in `L = [...]` with a list comprehension so that, after it runs, the list L contains the natural numbers made of exactly 4 digits that are palindromes (they read the same from left to right and from right to left, for example 2772).",
+     "answer": "`L = [x for x in range(1000, 10000) if str(x) == str(x)[::-1]]`\nThe slice `[::-1]` gives the string in reverse order.\nAnother variant uses the form abba of such a number: `[1001*a + 110*b for a in range(1, 10) for b in range(10)]`. There are 9 · 10 = 90 numbers.",
+     "sol": "L = [x for x in range(1000, 10000) if str(x) == str(x)[::-1]]\nprint(len(L), L[0], L[-1])\n",
+     "tests": [
+      {
+       "name": "built from digits",
+       "call": "L",
+       "value": "[1001*a + 110*b for a in range(1, 10) for b in range(10)]"
+      },
+      {
+       "name": "printed",
+       "stdin": "",
+       "stdout": "90 1001 9999"
+      }
+     ],
+     "rubric": [
+      "2p: correct shape and the range of the 4-digit numbers",
+      "3p: the palindrome condition"
+     ],
+     "refs": [
+      "c5 p1",
+      "c3 p4"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Consider the recursive function below. Determine its complexity when it is called for a list L of n integers: `f(L)`.",
+     "code": "def f(lst):\n    if len(lst) <= 4:\n        return sum(lst)\n    k = len(lst) // 4\n    aux_1 = lst[:k]\n    aux_2 = lst[k: 2*k]\n    aux_3 = lst[2*k: 3*k]\n    aux_4 = lst[3*k:]\n    return f(aux_1) + f(aux_2) + f(aux_3) + f(aux_4)",
+     "answer": "One call cuts the list into 4 parts of about n/4 elements. The four slices copy all the elements, so they cost Θ(n) together. Then there are 4 recursive calls on lists of length n/4.\nT(n) = 4T(n/4) + Θ(n), and T(n) = O(1) for n ≤ 4.\nMaster Theorem: a = 4, b = 4, k = 1, p = 0. Since a = b^k = 4 and p > -1, T(n) = Θ(n^(log4 4) · log n) = Θ(n log n).\nDirectly: every level of the recursion copies n elements in total and there are log4(n) levels.\nThe complexity is O(n log n). With indices instead of slices it would be O(n).",
+     "rubric": [
+      "4p: the recurrence T(n) = 4T(n/4) + O(n), noticing that the slices copy the elements",
+      "3p: the constants a, b, k, p are identified, or the recursion is expanded level by level",
+      "3p: the conclusion O(n log n)"
+     ],
+     "refs": [
+      "cx p6",
+      "c5 p2",
+      "c6 p19"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(m·n).\nIn the window of the shop CheapLuxury the gold jewels are laid out on m ≥ 3 rows, with n ≥ 3 jewels on each row. The thief Gicuță wants to break in, but the alarm system is very good, so he needs a plan. He decides to steal exactly one jewel from each of the m rows so that their total value is maximum and, being greedy, he wants the value of each jewel to be strictly greater than the value of the jewel stolen from the previous row.\nWrite a Python program that reads from the keyboard two non-zero natural numbers m and n and a matrix with m rows and n columns, where row i holds the values in euros of the jewels on row i. It prints, in the form shown in the example, the total value of the jewels to steal (with two decimals) and their positions (rows, and positions inside a row, are numbered from 1). If the jewels cannot be stolen under these rules, the program prints the message \"Impossible\".",
+     "code": "Input:\n4 3\n515.99 350.79 731.25\n299.99 515.88 766.10\n566.25 271.99 444.89\n865.99 918.55 799.99\n\nOutput:\n2351.47\n1 2\n2 2\n3 1\n4 2",
+     "answer": "Description. Start from the last row and go up. On the last row take the most valuable jewel. On each row above take the most valuable jewel that is strictly cheaper than the one just taken from the row below. If a row has no such jewel, the answer is \"Impossible\". The jewels are found from the last row to the first, so the positions are printed in reverse order.\n\nWhy Greedy. On each row we take the best value allowed at that moment, and never return to a row.\n\nCorrectness. Let g_i be our choice on row i and s_i the choice of any valid solution. We show s_i ≤ g_i for every row. On the last row g_m is the maximum, so s_m ≤ g_m. If s_(i+1) ≤ g_(i+1), then s_i < s_(i+1) ≤ g_(i+1), so s_i is one of the values allowed for us on row i, and we took the largest of them: s_i ≤ g_i. So our total is at least as large as the total of any valid solution. The same argument shows that if we get stuck on a row, then no valid solution exists.\nStarting from the first row would not work: a large value taken early can block the rows below.\n\nComplexity. Each row is read once to find its best jewel: O(n) per row, O(m·n) in total. This is also the cost of reading the matrix, so it cannot be improved.",
+     "sol": "m, n = [int(v) for v in input().split()]\na = []      # a[i][j] = value of jewel j on row i\nfor i in range(m):\n    a.append([float(v) for v in input().split()])\n\nlimit = float(\"inf\")   # the value taken from the row below\ntotal = 0\ncolumns = []           # chosen columns, from the last row to the first\nfor i in range(m - 1, -1, -1):\n    best = -1          # column of the best allowed jewel on row i\n    for j in range(n):\n        if a[i][j] < limit and (best == -1 or a[i][j] > a[i][best]):\n            best = j\n    if best == -1:\n        break          # no jewel is cheap enough\n    limit = a[i][best]\n    total += limit\n    columns.append(best)\n\nif len(columns) < m:\n    print(\"Impossible\")\nelse:\n    print(f\"{total:.2f}\")\n    columns.reverse()\n    for i in range(m):\n        print(i + 1, columns[i] + 1)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "4 3\n515.99 350.79 731.25\n299.99 515.88 766.10\n566.25 271.99 444.89\n865.99 918.55 799.99\n",
+       "stdout": "2351.47\n1 2\n2 2\n3 1\n4 2"
+      },
+      {
+       "name": "impossible",
+       "stdin": "3 3\n10 20 30\n5 6 7\n40 50 60\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "equal values are not allowed",
+       "stdin": "3 3\n5 5 5\n5 4 3\n9 8 7\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "the maximum of the last row decides",
+       "stdin": "3 3\n1 9 4\n8 3 12\n10 2 6\n",
+       "stdout": "22.00\n1 3\n2 1\n3 1"
+      },
+      {
+       "name": "equal jewels on a row",
+       "stdin": "3 3\n1 1 2\n3 3 9\n4 4 4\n",
+       "check": "a = [[1, 1, 2], [3, 3, 9], [4, 4, 4]]\nassert lines[0] == '9.00', 'the maximum total is 9.00'\npos = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert [r for r, c in pos] == list(range(1, len(a) + 1)), 'one jewel on every row, in order'\nv = [a[r - 1][c - 1] for r, c in pos]\nassert all(x < y for x, y in zip(v, v[1:])), 'the values must grow strictly'\nassert abs(sum(v) - 9.00) < 0.005, 'the positions do not give the printed total'"
+      }
+     ],
+     "rubric": [
+      "4p: short description of the algorithm and why it is Greedy",
+      "4p: argument that the choice is correct",
+      "2p: complexity stated and justified",
+      "4p: reading m, n and the matrix of real numbers",
+      "6p: starting from the last row with its maximum",
+      "7p: on every row the largest value strictly smaller than the one below, with its position",
+      "3p: the total, the positions from row 1 to row m, and the message \"Impossible\""
+     ],
+     "refs": [
+      "s5 p10",
+      "s6 p1",
+      "c8 p3"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n²).\nOn an n x n chessboard there are a black knight and white pawns. The knight must travel over the board so that it meets as many pawns as possible (it removes them from the board) and ends on the last row. It moves by the rules of chess, but only downwards, that is, to a row with a larger index than its own. So from (i, j) it can go to (i+1, j-2), (i+1, j+2), (i+2, j-1) and (i+2, j+1), if the cell is on the board (in the original paper these four moves are shown in grey in a figure).\nThe board is given as an n x n matrix with elements in {0, 1}: 0 = free cell, 1 = a cell with a white pawn. Write a Python program that reads from the keyboard the size n > 4, the matrix, and two numbers xc, yc, the row and column of the knight (its cell holds no pawn). It finds a path of the knight with a maximum number of pawns, starting at (xc, yc) and ending on the last row. Print the number of pawns and the coordinates of the cells on the path, as in the examples (the solution is not unique). Rows and columns are numbered from 1.",
+     "code": "Example 1 (the output is not unique)\nInput:\n5\n0 0 0 0 0\n0 0 1 0 0\n0 1 0 0 0\n0 0 1 0 0\n0 0 0 0 1\n1 1\n\nOutput:\nMaximum 3 pawns\n1 1\n2 3\n3 5\n4 3\n5 5\n\nExample 2\nInput:\n5\n0 0 0 0 0\n0 0 0 1 0\n0 1 0 0 0\n0 0 1 1 0\n0 0 0 0 1\n1 1\n\nOutput:\nMaximum 2 pawns\n1 1\n3 2\n4 4\n5 2",
+     "answer": "Description. Let best[i][j] be the maximum number of pawns on a path that starts in cell (i, j) and ends on the last row, counting the cell itself.\nbest[n][j] = a[n][j] (we are already on the last row)\nbest[i][j] = a[i][j] + max(best[i2][j2]) over the at most four cells (i2, j2) reached by one move.\nWe fill the matrix from the last row to the first and store in nxt[i][j] the cell that gave the maximum. The answer is best[xc][yc], and the path is read by following nxt from (xc, yc) to the last row.\n\nWhy Dynamic Programming. The solution for a cell is built from the solutions of the same problem for lower cells. Many paths pass through the same cell, so each result is computed once and kept.\n\nCorrectness. All moves go down, so when row i is computed, the rows below it are ready. A path from (i, j) consists of the cell and then a path from one of the next cells. That second part must be optimal, because otherwise replacing it would improve the whole. We take the maximum over all the next cells, so nothing is missed. No pawn is counted twice, because a path never returns to a row. For n > 4 every cell above the last row has a move (at least one of the cells two columns to the left or right on the next row is on the board), so the last row can always be reached.\n\nComplexity. There are n² cells with at most 4 moves each: O(n²) time and memory. The path has at most n cells.",
+     "sol": "n = int(input())\na = [[int(v) for v in input().split()] for i in range(n)]   # a[i][j] = 1 for a pawn\nxc, yc = [int(v) for v in input().split()]\n\nbest = [[0] * n for i in range(n)]      # best[i][j] = most pawns from (i, j) to the last row\nnxt = [[None] * n for i in range(n)]    # nxt[i][j] = the next cell on that path\nmoves = [(1, -2), (1, 2), (2, -1), (2, 1)]\n\nfor i in range(n - 1, -1, -1):\n    for j in range(n):\n        for di, dj in moves:\n            i2, j2 = i + di, j + dj\n            if i2 < n and 0 <= j2 < n:\n                if nxt[i][j] is None or best[i2][j2] > best[i][j]:\n                    best[i][j] = best[i2][j2]\n                    nxt[i][j] = (i2, j2)\n        best[i][j] += a[i][j]\n\nprint(\"Maximum\", best[xc - 1][yc - 1], \"pawns\")\ncell = (xc - 1, yc - 1)\nwhile cell is not None:\n    print(cell[0] + 1, cell[1] + 1)\n    cell = nxt[cell[0]][cell[1]]\n",
+     "tests": [
+      {
+       "name": "example 1",
+       "stdin": "5\n0 0 0 0 0\n0 0 1 0 0\n0 1 0 0 0\n0 0 1 0 0\n0 0 0 0 1\n1 1\n",
+       "check": "a = [[0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [0, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 0, 1]]\nn = len(a)\nassert lines[0] == 'Maximum 3 pawns', 'the maximum is 3'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (1, 1), 'the path starts at the knight'\nassert path[-1][0] == n, 'the path must end on the last row'\nassert all(1 <= r <= n and 1 <= c <= n for r, c in path), 'the knight left the board'\nfor (r, c), (r2, c2) in zip(path, path[1:]):\n    assert (r2 - r, abs(c2 - c)) in ((1, 2), (2, 1)), f'({r}, {c}) -> ({r2}, {c2}) is not an allowed move'\nassert sum(a[r - 1][c - 1] for r, c in path) == 3, 'the path does not collect the printed number of pawns'"
+      },
+      {
+       "name": "example 2",
+       "stdin": "5\n0 0 0 0 0\n0 0 0 1 0\n0 1 0 0 0\n0 0 1 1 0\n0 0 0 0 1\n1 1\n",
+       "check": "a = [[0, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 1, 0, 0, 0], [0, 0, 1, 1, 0], [0, 0, 0, 0, 1]]\nn = len(a)\nassert lines[0] == 'Maximum 2 pawns', 'the maximum is 2'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (1, 1), 'the path starts at the knight'\nassert path[-1][0] == n, 'the path must end on the last row'\nassert all(1 <= r <= n and 1 <= c <= n for r, c in path), 'the knight left the board'\nfor (r, c), (r2, c2) in zip(path, path[1:]):\n    assert (r2 - r, abs(c2 - c)) in ((1, 2), (2, 1)), f'({r}, {c}) -> ({r2}, {c2}) is not an allowed move'\nassert sum(a[r - 1][c - 1] for r, c in path) == 2, 'the path does not collect the printed number of pawns'"
+      },
+      {
+       "name": "no pawns",
+       "stdin": "5\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n1 3\n",
+       "check": "a = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]\nn = len(a)\nassert lines[0] == 'Maximum 0 pawns', 'the maximum is 0'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (1, 3), 'the path starts at the knight'\nassert path[-1][0] == n, 'the path must end on the last row'\nassert all(1 <= r <= n and 1 <= c <= n for r, c in path), 'the knight left the board'\nfor (r, c), (r2, c2) in zip(path, path[1:]):\n    assert (r2 - r, abs(c2 - c)) in ((1, 2), (2, 1)), f'({r}, {c}) -> ({r2}, {c2}) is not an allowed move'\nassert sum(a[r - 1][c - 1] for r, c in path) == 0, 'the path does not collect the printed number of pawns'"
+      },
+      {
+       "name": "already on the last row",
+       "stdin": "5\n0 0 0 0 0\n0 0 1 0 0\n0 1 0 0 0\n0 0 1 0 0\n0 0 0 0 1\n5 2\n",
+       "check": "a = [[0, 0, 0, 0, 0], [0, 0, 1, 0, 0], [0, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 0, 1]]\nn = len(a)\nassert lines[0] == 'Maximum 0 pawns', 'the maximum is 0'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (5, 2), 'the path starts at the knight'\nassert path[-1][0] == n, 'the path must end on the last row'\nassert all(1 <= r <= n and 1 <= c <= n for r, c in path), 'the knight left the board'\nfor (r, c), (r2, c2) in zip(path, path[1:]):\n    assert (r2 - r, abs(c2 - c)) in ((1, 2), (2, 1)), f'({r}, {c}) -> ({r2}, {c2}) is not an allowed move'\nassert sum(a[r - 1][c - 1] for r, c in path) == 0, 'the path does not collect the printed number of pawns'"
+      },
+      {
+       "name": "start in the middle",
+       "stdin": "6\n1 1 1 1 1 1\n1 1 1 1 1 1\n1 1 1 1 1 1\n1 1 0 1 1 1\n1 1 1 1 1 1\n1 1 1 1 1 1\n4 3\n",
+       "check": "a = [[1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1], [1, 1, 0, 1, 1, 1], [1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1]]\nn = len(a)\nassert lines[0] == 'Maximum 2 pawns', 'the maximum is 2'\npath = [tuple(int(v) for v in l.split()) for l in lines[1:]]\nassert path[0] == (4, 3), 'the path starts at the knight'\nassert path[-1][0] == n, 'the path must end on the last row'\nassert all(1 <= r <= n and 1 <= c <= n for r, c in path), 'the knight left the board'\nfor (r, c), (r2, c2) in zip(path, path[1:]):\n    assert (r2 - r, abs(c2 - c)) in ((1, 2), (2, 1)), f'({r}, {c}) -> ({r2}, {c2}) is not an allowed move'\nassert sum(a[r - 1][c - 1] for r, c in path) == 2, 'the path does not collect the printed number of pawns'"
+      }
+     ],
+     "rubric": [
+      "3p: what the table means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "3p: reading n, the matrix and the start",
+      "8p: filling the matrix row by row in the right order, with the tests that a cell is on the board",
+      "6p: remembering the next cell and rebuilding the path",
+      "3p: printing the maximum and the path numbered from 1"
+     ],
+     "refs": [
+      "c5 p11",
+      "c5 p12",
+      "c8 p3"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4a",
+     "points": 25,
+     "q": "Norocel has inherited G kilograms of gold. He is generous, so he decides to split the G kilograms into n bags such that the absolute value of the difference between the weights of any two bags is at most k, and then to give n - 1 of the bags to people in need. Help him: write a Python program that reads from the keyboard the natural numbers G, n and k (on one line) and prints all the ways in which he can split the gold into bags. The weights are non-zero natural numbers, and the order of the bags matters. If the gold cannot be split under these rules, the program prints the message \"Impossible\".",
+     "code": "For G = 10, n = 3 and k = 4 there are 21 ways (in any order):\n1 + 4 + 5\n1 + 5 + 4\n2 + 2 + 6\n2 + 3 + 5\n2 + 4 + 4\n2 + 5 + 3\n2 + 6 + 2\n3 + 2 + 5\n3 + 3 + 4\n3 + 4 + 3\n3 + 5 + 2\n4 + 1 + 5\n4 + 2 + 4\n4 + 3 + 3\n4 + 4 + 2\n4 + 5 + 1\n5 + 1 + 4\n5 + 2 + 3\n5 + 3 + 2\n5 + 4 + 1\n6 + 2 + 2",
+     "note": "The printed paper lists 22 ways, but one of them, 3 + 6 + 1, is wrong: 6 - 1 = 5 is more than k = 4. The list here has the correct 21.",
+     "answer": "Description. The bags are filled one by one: x[pos] is the weight of bag pos, from 1 up to the gold that is left. After each choice we check that the difference between the heaviest and the lightest bag filled so far is at most k. If this holds and there are bags left, we go to the next bag. For the last bag we also ask that the total is exactly G, and then we print the solution. A flag remembers whether something was printed, for the message \"Impossible\".\n\nWhy backtracking. All the solutions are required, each is a list of n values chosen one after another, and a wrong partial choice can be dropped at once. When the recursive call returns, the loop puts the next weight in the same bag.\n\nCorrectness. \"Any two bags differ by at most k\" is the same as \"maximum - minimum ≤ k\". If the bags filled so far break it, adding bags cannot repair it, so the branch can be cut. A weight larger than the gold left can never lead to the sum G. Each bag tries every other weight exactly once, so every solution is printed once.\n\nComplexity. Exponential in n in the worst case; for this method the exam looks only at how good the continuation conditions are. An extra condition would be to leave at least 1 kg for each empty bag: `used + w + (n - 1 - pos) <= G`.",
+     "sol": "G, n, k = [int(v) for v in input().split()]\nx = [0] * n         # x[pos] = weight of the gold in bag pos\nfound = False       # becomes True at the first solution\n\ndef back(pos, used):\n    # used = the sum of the bags filled so far\n    global found\n    for w in range(1, G - used + 1):\n        x[pos] = w\n        filled = x[:pos + 1]\n        if max(filled) - min(filled) <= k:\n            if pos < n - 1:\n                back(pos + 1, used + w)\n            elif used + w == G:\n                found = True\n                print(*x, sep=\" + \")\n\nback(0, 0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "10 3 4\n",
+       "stdout": "1 + 4 + 5\n1 + 5 + 4\n2 + 2 + 6\n2 + 3 + 5\n2 + 4 + 4\n2 + 5 + 3\n2 + 6 + 2\n3 + 2 + 5\n3 + 3 + 4\n3 + 4 + 3\n3 + 5 + 2\n4 + 1 + 5\n4 + 2 + 4\n4 + 3 + 3\n4 + 4 + 2\n4 + 5 + 1\n5 + 1 + 4\n5 + 2 + 3\n5 + 3 + 2\n5 + 4 + 1\n6 + 2 + 2",
+       "anyOrder": true
+      },
+      {
+       "name": "equal bags only",
+       "stdin": "9 3 0\n",
+       "stdout": "3 + 3 + 3"
+      },
+      {
+       "name": "impossible",
+       "stdin": "10 3 0\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "more bags than kilograms",
+       "stdin": "2 3 5\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "one bag",
+       "stdin": "7 1 2\n",
+       "stdout": "7"
+      }
+     ],
+     "rubric": [
+      "4p: meaning of x[k], the values it can take, and why this is backtracking",
+      "4p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading the data, preparing x and the flag",
+      "6p: the recursive function with the loop over the possible weights",
+      "5p: the difference checked for partial solutions and the sum checked at the end",
+      "3p: printing in the form a + b + c and the message \"Impossible\""
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c7 p7"
+     ]
+    },
+    {
+     "id": "4b",
+     "points": 5,
+     "q": "Change a single instruction in the program so that it prints only the solutions that contain a bag of exactly 1 kg.",
+     "code": "For G = 10, n = 3 and k = 4:\n1 + 4 + 5\n1 + 5 + 4\n4 + 1 + 5\n4 + 5 + 1\n5 + 1 + 4\n5 + 4 + 1",
+     "note": "The printed paper marks these solutions in red (there, the wrong line 3 + 6 + 1 would also be among them).",
+     "answer": "Only the test that accepts a complete solution changes: `elif used + w == G:` becomes `elif used + w == G and 1 in x:`.\nAt that moment all n bags are filled, so `1 in x` looks at the whole solution. The check must not be placed in the continuation condition, because a bag of 1 kg may still come later. For G = 10, n = 3, k = 4 the six orders of 1, 4, 5 remain.",
+     "sol": "G, n, k = [int(v) for v in input().split()]\nx = [0] * n         # x[pos] = weight of the gold in bag pos\nfound = False       # becomes True at the first solution\n\ndef back(pos, used):\n    # used = the sum of the bags filled so far\n    global found\n    for w in range(1, G - used + 1):\n        x[pos] = w\n        filled = x[:pos + 1]\n        if max(filled) - min(filled) <= k:\n            if pos < n - 1:\n                back(pos + 1, used + w)\n            elif used + w == G and 1 in x:\n                found = True\n                print(*x, sep=\" + \")\n\nback(0, 0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "10 3 4\n",
+       "stdout": "1 + 4 + 5\n1 + 5 + 4\n4 + 1 + 5\n4 + 5 + 1\n5 + 1 + 4\n5 + 4 + 1",
+       "anyOrder": true
+      },
+      {
+       "name": "two bags",
+       "stdin": "6 2 4\n",
+       "stdout": "1 + 5\n5 + 1",
+       "anyOrder": true
+      },
+      {
+       "name": "no bag of 1 kg",
+       "stdin": "9 3 0\n",
+       "stdout": "Impossible"
+      }
+     ],
+     "rubric": [
+      "3p: the right instruction is found and changed (only one)",
+      "2p: the new condition is correct and explained"
+     ],
+     "refs": [
+      "c5 p3"
+     ]
+    }
+   ]
+  }
+ ]
+}

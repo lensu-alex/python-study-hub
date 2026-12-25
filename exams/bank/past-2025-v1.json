@@ -1,0 +1,273 @@
+{
+ "id": "past-2025-v1",
+ "title": "Exam January 2025 · variant 1",
+ "kind": "past",
+ "date": "January 2025",
+ "focus": "The real written exam of January 2025, variant 1, translated into English. Original marks times 10. Subject 1 is compulsory. Of Subjects 2, 3 and 4 solve at most two, of your choice. Explain every solution: short description, why it is that technique, correctness, complexity.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 2,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Write a function `common_consonants` that receives a variable number of words (strings) and returns the maximum number of words, among those received, that have the same set of consonants.\nFor example, the call `common_consonants(\"este\", \"stea\", \"are\", \"rea\", \"tasta\")` must return 3, for the words \"este\", \"stea\" and \"tasta\", which have the same set of consonants (s and t).",
+     "answer": "A dictionary counts the words for each set of consonants. For every word we collect its consonants in a set, so repeated letters do not matter. A set cannot be a dictionary key (it can be modified), so we turn it into a string of sorted letters: \"este\" and \"tasta\" both give \"st\". The answer is the largest value in the dictionary. `max(..., default=0)` covers a call with no words.\nTurning the word to lowercase first makes the function work for capital letters too. The words contain only letters.",
+     "sol": "def common_consonants(*words):\n    count = {}     # set of consonants (as a sorted string): number of words\n    for word in words:\n        consonants = set()\n        for c in word.lower():\n            if c not in \"aeiou\":\n                consonants.add(c)\n        key = \"\".join(sorted(consonants))\n        if key in count:\n            count[key] += 1\n        else:\n            count[key] = 1\n    return max(count.values(), default=0)\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "common_consonants(\"este\", \"stea\", \"are\", \"rea\", \"tasta\")",
+       "value": "3"
+      },
+      {
+       "name": "all different",
+       "call": "common_consonants(\"dog\", \"cat\", \"bee\")",
+       "value": "1"
+      },
+      {
+       "name": "only vowels",
+       "call": "common_consonants(\"aia\", \"ou\", \"no\", \"on\", \"none\")",
+       "value": "3"
+      },
+      {
+       "name": "no words",
+       "call": "common_consonants()",
+       "value": "0"
+      }
+     ],
+     "rubric": [
+      "3p: header with `*words` and a loop over the words",
+      "5p: the set of consonants of a word, without duplicates",
+      "4p: a valid dictionary key (sorted string, tuple or frozenset) and correct counting",
+      "3p: the maximum is computed and returned (not printed)"
+     ],
+     "refs": [
+      "c7 p3",
+      "c6 p3",
+      "c6 p14"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "`number_list` is a list of non-zero natural numbers. Replace the dots in `prefix_5 = [...]` with a list comprehension so that `prefix_5` contains all the numbers of `number_list` that are not multiples of 5 and have no prefix that is a multiple of 5. (The prefixes of a number are obtained by removing digits from its end: the prefixes of 123 are 12 and 1.)\nFor example, for `number_list = [800, 246, 153, 12]` the list `prefix_5` is `[246, 12]`.",
+     "answer": "`prefix_5 = [x for x in number_list if all(int(str(x)[:i]) % 5 != 0 for i in range(1, len(str(x)) + 1))]`\n`str(x)[:i]` gives the first i digits, for i from 1 to all the digits, so the number itself is checked too.\nA shorter variant: a prefix is a multiple of 5 exactly when it ends in 0 or 5, and every digit is the last digit of some prefix. So the number must simply contain no 0 and no 5: `[x for x in number_list if \"0\" not in str(x) and \"5\" not in str(x)]`.\nA common mistake is to write two `for` loops without `all`: then a number appears once for every good prefix, even if another prefix is bad.",
+     "sol": "number_list = [800, 246, 153, 12]\nprefix_5 = [x for x in number_list if all(int(str(x)[:i]) % 5 != 0 for i in range(1, len(str(x)) + 1))]\nprint(prefix_5)\n",
+     "tests": [
+      {
+       "name": "the list",
+       "call": "prefix_5",
+       "value": "[246, 12]"
+      },
+      {
+       "name": "printed",
+       "stdin": "",
+       "stdout": "[246, 12]"
+      }
+     ],
+     "rubric": [
+      "2p: correct shape of the list comprehension",
+      "2p: all the prefixes are tested (with `all`, or through the digits 0 and 5)",
+      "1p: the number itself is tested too"
+     ],
+     "refs": [
+      "c5 p1",
+      "c3 p4"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Consider the recursive function below. Determine its maximum complexity (in the worst case) when it is called for a string s of length n: `f(s)`.",
+     "code": "def f(s):\n    if len(s) <= 1:\n        return s\n    else:\n        m = (len(s) - 1) // 2\n        c = s[m]\n        if c in \"aeiou\":\n            s = s.replace(s[m], \" \")\n            return f(s[:m+1]) + s[m+1:]\n        else:\n            return s[:m+1] + f(s[m+1:])",
+     "answer": "The length halves at every call and there is only one recursive call per level: either f(s[:m+1]) or f(s[m+1:]), each on about n/2 characters.\nThe rest of one call is linear in the length of the string: `replace` reads all the characters, the slices copy them, and the concatenation copies them again. So this work is Θ(n), on both branches (`c in \"aeiou\"` is O(1)).\nT(n) = T(n/2) + Θ(n), T(1) = Θ(1).\nMaster Theorem: a = 1, b = 2, k = 1, p = 0. Since a = 1 < b^k = 2, T(n) = Θ(n^k) = Θ(n).\nDirectly: n + n/2 + n/4 + ... + 1 < 2n.\nThe complexity is O(n). The trap is to answer O(log n): there are log n calls, but they are not O(1) each.",
+     "rubric": [
+      "4p: the recurrence T(n) = T(n/2) + O(n), noticing that `replace`, slices and concatenation are linear",
+      "3p: the constants a, b, k, p are identified, or the recursion is expanded level by level",
+      "3p: the conclusion O(n)"
+     ],
+     "refs": [
+      "cx p6",
+      "c8 p6",
+      "c7 p19"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n log n).\nA garage has n ≥ 1 cars and m ≥ 1 canisters of petrol. For every car we know the minimum number of litres M_i it needs to reach its destination, and for every canister the quantity C_i it holds. A car can get at most one canister. Write a Python program that reads from the keyboard the natural numbers n, M_1, ..., M_n, m, C_1, ..., C_m (laid out as in the example) and prints the maximum number of cars that can reach their destination, then one way to give out the canisters, in the format of the example. The solution is not unique.",
+     "code": "Input:\n8\n20 15 10 82 30 58 70 15\n6\n10 5 40 17 90 25\n\nOutput:\n5\nM1 -> C3\nM2 -> C4\nM3 -> C1\nM4 -> none\nM5 -> C5\nM6 -> none\nM7 -> none\nM8 -> C6",
+     "note": "M stands for a car (Romanian: mașină), C for a canister. The original paper prints \"niciuna\" instead of \"none\".",
+     "answer": "Description. Sort the cars increasingly by the litres they need and the canisters increasingly by what they hold. Walk through both lists with two indices. If the current canister is enough for the current car, give it to that car and move on in both lists. If not, the canister is too small for every car that is left, so skip it.\n\nWhy Greedy. At each step we make the choice that looks best now (the car that needs least gets the smallest canister that is enough for it) and we never change it later.\n\nCorrectness. A skipped canister cannot serve the current car, and all the other remaining cars need at least as much, so nothing is lost. Now let a be the remaining car that needs least and c the smallest canister with C_c ≥ M_a. Take any optimal solution. If it uses neither a nor c, adding the pair (a, c) would improve it, which is impossible. If it uses only one of them, replace that pair by (a, c): the number of cars stays the same. If it has the pairs (a, c') and (a', c), then change them to (a, c) and (a', c'): c' is a canister that is enough for a, so C_c' ≥ C_c ≥ M_a'. So there is always an optimal solution that contains our choice, and we repeat the argument for what is left.\n\nComplexity. Sorting costs O(n log n + m log m). The walk costs O(n + m), because each step moves the canister index. With m about as large as n, the total is O(n log n).",
+     "sol": "n = int(input())\nneed = [int(x) for x in input().split()]      # need[i] = litres needed by car i\nm = int(input())\nhas = [int(x) for x in input().split()]       # has[j] = litres in canister j\n\ncars = sorted(range(n), key=lambda i: need[i])        # car positions, smallest need first\ncanisters = sorted(range(m), key=lambda j: has[j])    # canister positions, smallest first\n\ngiven = [-1] * n     # given[i] = canister of car i, or -1\ncount = 0            # number of cars served = position of the current car in cars\nfor j in canisters:\n    if count < n and has[j] >= need[cars[count]]:\n        given[cars[count]] = j\n        count += 1\n\nprint(count)\nfor i in range(n):\n    if given[i] == -1:\n        print(f\"M{i + 1} -> none\")\n    else:\n        print(f\"M{i + 1} -> C{given[i] + 1}\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "8\n20 15 10 82 30 58 70 15\n6\n10 5 40 17 90 25\n",
+       "check": "M = [20, 15, 10, 82, 30, 58, 70, 15]\nC = [10, 5, 40, 17, 90, 25]\nassert lines[0] == '5', 'the maximum is 5'\nassert len(lines) == 1 + len(M), 'one line for every car'\nused = []\nfor i, l in enumerate(lines[1:], 1):\n    a, b = l.split(' -> ')\n    assert a == f'M{i}', 'the cars go in order'\n    if b != 'none':\n        j = int(b[1:])\n        assert b[0] == 'C' and 1 <= j <= len(C), 'no such canister'\n        assert C[j - 1] >= M[i - 1], f'{b} is too small for {a}'\n        used.append(j)\nassert len(used) == 5 and len(set(used)) == len(used), 'every canister is used once and the count matches'"
+      },
+      {
+       "name": "no canister is enough",
+       "stdin": "2\n50 60\n3\n10 20 49\n",
+       "check": "M = [50, 60]\nC = [10, 20, 49]\nassert lines[0] == '0', 'the maximum is 0'\nassert len(lines) == 1 + len(M), 'one line for every car'\nused = []\nfor i, l in enumerate(lines[1:], 1):\n    a, b = l.split(' -> ')\n    assert a == f'M{i}', 'the cars go in order'\n    if b != 'none':\n        j = int(b[1:])\n        assert b[0] == 'C' and 1 <= j <= len(C), 'no such canister'\n        assert C[j - 1] >= M[i - 1], f'{b} is too small for {a}'\n        used.append(j)\nassert len(used) == 0 and len(set(used)) == len(used), 'every canister is used once and the count matches'"
+      },
+      {
+       "name": "one car",
+       "stdin": "1\n7\n2\n3 7\n",
+       "check": "M = [7]\nC = [3, 7]\nassert lines[0] == '1', 'the maximum is 1'\nassert len(lines) == 1 + len(M), 'one line for every car'\nused = []\nfor i, l in enumerate(lines[1:], 1):\n    a, b = l.split(' -> ')\n    assert a == f'M{i}', 'the cars go in order'\n    if b != 'none':\n        j = int(b[1:])\n        assert b[0] == 'C' and 1 <= j <= len(C), 'no such canister'\n        assert C[j - 1] >= M[i - 1], f'{b} is too small for {a}'\n        used.append(j)\nassert len(used) == 1 and len(set(used)) == len(used), 'every canister is used once and the count matches'"
+      },
+      {
+       "name": "more canisters than cars",
+       "stdin": "3\n5 5 9\n5\n5 9 5 30 1\n",
+       "check": "M = [5, 5, 9]\nC = [5, 9, 5, 30, 1]\nassert lines[0] == '3', 'the maximum is 3'\nassert len(lines) == 1 + len(M), 'one line for every car'\nused = []\nfor i, l in enumerate(lines[1:], 1):\n    a, b = l.split(' -> ')\n    assert a == f'M{i}', 'the cars go in order'\n    if b != 'none':\n        j = int(b[1:])\n        assert b[0] == 'C' and 1 <= j <= len(C), 'no such canister'\n        assert C[j - 1] >= M[i - 1], f'{b} is too small for {a}'\n        used.append(j)\nassert len(used) == 3 and len(set(used)) == len(used), 'every canister is used once and the count matches'"
+      },
+      {
+       "name": "one big canister",
+       "stdin": "3\n40 10 30\n1\n100\n",
+       "check": "M = [40, 10, 30]\nC = [100]\nassert lines[0] == '1', 'the maximum is 1'\nassert len(lines) == 1 + len(M), 'one line for every car'\nused = []\nfor i, l in enumerate(lines[1:], 1):\n    a, b = l.split(' -> ')\n    assert a == f'M{i}', 'the cars go in order'\n    if b != 'none':\n        j = int(b[1:])\n        assert b[0] == 'C' and 1 <= j <= len(C), 'no such canister'\n        assert C[j - 1] >= M[i - 1], f'{b} is too small for {a}'\n        used.append(j)\nassert len(used) == 1 and len(set(used)) == len(used), 'every canister is used once and the count matches'"
+      }
+     ],
+     "rubric": [
+      "4p: short description of the algorithm and why it is Greedy",
+      "4p: argument that the choice is correct",
+      "2p: complexity stated and justified",
+      "4p: reading the data and keeping the original position of each car and canister",
+      "6p: sorting both lists by quantity",
+      "7p: the two-index walk: match, or skip the canister that is too small",
+      "3p: printing the count and all the cars in order, with \"none\" where needed"
+     ],
+     "refs": [
+      "s5 p7",
+      "c7 p15",
+      "c8 p9"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(k·L).\nA craftsman has a metal bar of length L. He wants to cut it and sell the pieces. He has orders for pieces of certain lengths l_1, l_2, ..., l_k, and a piece of length l_i sells for the price p_i. He can sell any number of pieces of each of these lengths. Help him decide how to cut the bar for the maximum gain. Write a Python program that reads from the keyboard the numbers L and k (on one line), then the k lengths (natural numbers, on one line), then the k prices (natural numbers, on one line). The program prints the maximum gain and, on the next line, the lengths of the pieces he must cut and sell, in increasing order. It is guaranteed that pieces of length 1 can always be sold (there are orders for them).",
+     "code": "Input:\n9 5\n1 2 4 5 6\n5 6 21 22 23\n\nOutput:\n47\n1 4 4",
+     "note": "Explanation of the example: one piece of length 1 (price 5) and two pieces of length 4 (price 21 each) give 47.",
+     "answer": "Description. Let best[i] be the maximum gain for a bar of length i, and last[i] the length of the last piece cut in that solution.\nbest[0] = 0\nbest[i] = max(best[i - l_j] + p_j) over all j with l_j ≤ i, for i = 1, ..., L.\nThe answer is best[L]. To list the pieces, start from i = L, write down last[i], go to i - last[i], and stop at 0. Then sort the pieces.\n\nWhy Dynamic Programming. The problem for length i is solved from the same problem for shorter bars. These subproblems overlap (many ways of cutting lead to the same remaining length), so each one is solved once and stored in a table.\n\nCorrectness. In an optimal solution for length i, some piece l_j is cut last. The rest is a bar of length i - l_j, and it must be cut optimally: otherwise a better cutting of the rest would give a better total. Trying every possible last piece and keeping the maximum therefore gives the optimum. A length-1 piece always exists, so there is at least one candidate for every i ≥ 1 and the whole bar can be used.\nA Greedy rule such as \"best price per metre first\" is wrong. For L = 4 with lengths 1, 2, 3 and prices 1, 5, 8 it takes 3 + 1 for 9, but 2 + 2 gives 10.\n\nComplexity. There are L values to compute and each one looks at k lengths: O(k·L) time, O(L) memory. Rebuilding the pieces costs O(L) (plus the sort).",
+     "sol": "L, k = [int(x) for x in input().split()]\nlengths = [int(x) for x in input().split()]\nprices = [int(x) for x in input().split()]\n\nbest = [0] * (L + 1)     # best[i] = maximum gain for a bar of length i\nlast = [0] * (L + 1)     # last[i] = last piece cut in the best solution for i\nfor i in range(1, L + 1):\n    best[i] = -1         # nothing found yet for this length\n    for j in range(k):\n        if lengths[j] <= i and best[i - lengths[j]] + prices[j] > best[i]:\n            best[i] = best[i - lengths[j]] + prices[j]\n            last[i] = lengths[j]\n\npieces = []\ni = L\nwhile i > 0:\n    pieces.append(last[i])\n    i -= last[i]\npieces.sort()\n\nprint(best[L])\nprint(*pieces)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "9 5\n1 2 4 5 6\n5 6 21 22 23\n",
+       "check": "price = {1: 5, 2: 6, 4: 21, 5: 22, 6: 23}\nassert lines[0] == '47', 'the maximum is 47'\npieces = [int(x) for x in lines[1].split()]\nassert pieces == sorted(pieces), 'the lengths must be in increasing order'\nassert all(x in price for x in pieces), 'a length that nobody ordered'\nassert sum(pieces) <= 9, 'the pieces are longer than the bar'\nassert sum(price[x] for x in pieces) == 47, 'the pieces do not give the printed gain'"
+      },
+      {
+       "name": "price per metre misleads",
+       "stdin": "4 3\n1 2 3\n1 5 8\n",
+       "check": "price = {1: 1, 2: 5, 3: 8}\nassert lines[0] == '10', 'the maximum is 10'\npieces = [int(x) for x in lines[1].split()]\nassert pieces == sorted(pieces), 'the lengths must be in increasing order'\nassert all(x in price for x in pieces), 'a length that nobody ordered'\nassert sum(pieces) <= 4, 'the pieces are longer than the bar'\nassert sum(price[x] for x in pieces) == 10, 'the pieces do not give the printed gain'"
+      },
+      {
+       "name": "only length 1",
+       "stdin": "3 1\n1\n4\n",
+       "check": "price = {1: 4}\nassert lines[0] == '12', 'the maximum is 12'\npieces = [int(x) for x in lines[1].split()]\nassert pieces == sorted(pieces), 'the lengths must be in increasing order'\nassert all(x in price for x in pieces), 'a length that nobody ordered'\nassert sum(pieces) <= 3, 'the pieces are longer than the bar'\nassert sum(price[x] for x in pieces) == 12, 'the pieces do not give the printed gain'"
+      },
+      {
+       "name": "long lengths do not fit",
+       "stdin": "2 3\n5 1 3\n100 1 50\n",
+       "check": "price = {5: 100, 1: 1, 3: 50}\nassert lines[0] == '2', 'the maximum is 2'\npieces = [int(x) for x in lines[1].split()]\nassert pieces == sorted(pieces), 'the lengths must be in increasing order'\nassert all(x in price for x in pieces), 'a length that nobody ordered'\nassert sum(pieces) <= 2, 'the pieces are longer than the bar'\nassert sum(price[x] for x in pieces) == 2, 'the pieces do not give the printed gain'"
+      },
+      {
+       "name": "lengths not sorted",
+       "stdin": "10 3\n7 1 3\n20 2 8\n",
+       "check": "price = {7: 20, 1: 2, 3: 8}\nassert lines[0] == '28', 'the maximum is 28'\npieces = [int(x) for x in lines[1].split()]\nassert pieces == sorted(pieces), 'the lengths must be in increasing order'\nassert all(x in price for x in pieces), 'a length that nobody ordered'\nassert sum(pieces) <= 10, 'the pieces are longer than the bar'\nassert sum(price[x] for x in pieces) == 28, 'the pieces do not give the printed gain'"
+      }
+     ],
+     "rubric": [
+      "3p: what the table means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "3p: reading the data in the given layout",
+      "8p: computing best[1..L] with the two loops and the test l_j ≤ i",
+      "6p: remembering the choice and rebuilding the pieces",
+      "3p: printing the gain and the pieces in increasing order"
+     ],
+     "refs": [
+      "c8 p3",
+      "c8 p6",
+      "c5 p8"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4",
+     "points": 30,
+     "q": "Gigel believes that a PIN code made of n ≥ 3 digits is mega-safe if all its digits are non-zero, no two neighbouring digits are equal, and every digit appears at most p times (1 ≤ p ≤ n). Write a Python program that reads from the keyboard two natural numbers n and p (on one line) and prints all the mega-safe PIN codes with n digits, one per line, and then how many there are.",
+     "code": "For n = 3 and p = 2 there are 576 codes. Some of them:\n121, 123, 124, 125, 126, 127, 128, 129, 131, ..., 139, ..., 212, ..., 298, 312, 313, ..., 987, 989\n\nThe last line printed:\nNumber of codes: 576",
+     "answer": "Description. A code is built digit by digit in a list x, where x[pos] is the digit on position pos and can be 1, 2, ..., 9. After choosing a digit we check the conditions at once:\n- it is different from the previous digit x[pos - 1];\n- it appears fewer than p times among the digits before it.\nIf both hold, we either have a complete code (pos = n - 1), which we print and count, or we go on to the next position. Then we try the next value on the same position.\n\nWhy backtracking. We need all the solutions, a solution is a list of values built step by step, and a partial solution that breaks a rule can be given up immediately. Going back from a recursive call means changing the last digit.\n\nCorrectness. Both rules speak only about digits already chosen, so if a prefix breaks one, every code that begins with it breaks it too. Cutting that branch loses nothing. Every valid code is reached exactly once, because each position tries each digit once.\n\nComplexity. Exponential: there can be up to 9·8^(n-1) codes, and all of them must be printed, so no method can be faster than the size of the output. The two conditions keep the work close to this number.\nCheck: for n = 3 and p = 2 there are 9·8·8 = 576 codes, because three equal digits would need two equal neighbours.",
+     "sol": "n, p = [int(v) for v in input().split()]\nx = [0] * n       # x[pos] = the digit on position pos\ncount = 0         # number of codes found\n\ndef back(pos):\n    global count\n    for digit in range(1, 10):\n        # different from its neighbour and used fewer than p times so far\n        if (pos == 0 or x[pos - 1] != digit) and x[:pos].count(digit) < p:\n            x[pos] = digit\n            if pos == n - 1:\n                print(*x, sep=\"\")\n                count += 1\n            else:\n                back(pos + 1)\n\nback(0)\nprint(\"Number of codes:\", count)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "3 2\n",
+       "stdout": "121\n123\n124\n125\n126\n127\n128\n129\n131\n132\n134\n135\n136\n137\n138\n139\n141\n142\n143\n145\n146\n147\n148\n149\n151\n152\n153\n154\n156\n157\n158\n159\n161\n162\n163\n164\n165\n167\n168\n169\n171\n172\n173\n174\n175\n176\n178\n179\n181\n182\n183\n184\n185\n186\n187\n189\n191\n192\n193\n194\n195\n196\n197\n198\n212\n213\n214\n215\n216\n217\n218\n219\n231\n232\n234\n235\n236\n237\n238\n239\n241\n242\n243\n245\n246\n247\n248\n249\n251\n252\n253\n254\n256\n257\n258\n259\n261\n262\n263\n264\n265\n267\n268\n269\n271\n272\n273\n274\n275\n276\n278\n279\n281\n282\n283\n284\n285\n286\n287\n289\n291\n292\n293\n294\n295\n296\n297\n298\n312\n313\n314\n315\n316\n317\n318\n319\n321\n323\n324\n325\n326\n327\n328\n329\n341\n342\n343\n345\n346\n347\n348\n349\n351\n352\n353\n354\n356\n357\n358\n359\n361\n362\n363\n364\n365\n367\n368\n369\n371\n372\n373\n374\n375\n376\n378\n379\n381\n382\n383\n384\n385\n386\n387\n389\n391\n392\n393\n394\n395\n396\n397\n398\n412\n413\n414\n415\n416\n417\n418\n419\n421\n423\n424\n425\n426\n427\n428\n429\n431\n432\n434\n435\n436\n437\n438\n439\n451\n452\n453\n454\n456\n457\n458\n459\n461\n462\n463\n464\n465\n467\n468\n469\n471\n472\n473\n474\n475\n476\n478\n479\n481\n482\n483\n484\n485\n486\n487\n489\n491\n492\n493\n494\n495\n496\n497\n498\n512\n513\n514\n515\n516\n517\n518\n519\n521\n523\n524\n525\n526\n527\n528\n529\n531\n532\n534\n535\n536\n537\n538\n539\n541\n542\n543\n545\n546\n547\n548\n549\n561\n562\n563\n564\n565\n567\n568\n569\n571\n572\n573\n574\n575\n576\n578\n579\n581\n582\n583\n584\n585\n586\n587\n589\n591\n592\n593\n594\n595\n596\n597\n598\n612\n613\n614\n615\n616\n617\n618\n619\n621\n623\n624\n625\n626\n627\n628\n629\n631\n632\n634\n635\n636\n637\n638\n639\n641\n642\n643\n645\n646\n647\n648\n649\n651\n652\n653\n654\n656\n657\n658\n659\n671\n672\n673\n674\n675\n676\n678\n679\n681\n682\n683\n684\n685\n686\n687\n689\n691\n692\n693\n694\n695\n696\n697\n698\n712\n713\n714\n715\n716\n717\n718\n719\n721\n723\n724\n725\n726\n727\n728\n729\n731\n732\n734\n735\n736\n737\n738\n739\n741\n742\n743\n745\n746\n747\n748\n749\n751\n752\n753\n754\n756\n757\n758\n759\n761\n762\n763\n764\n765\n767\n768\n769\n781\n782\n783\n784\n785\n786\n787\n789\n791\n792\n793\n794\n795\n796\n797\n798\n812\n813\n814\n815\n816\n817\n818\n819\n821\n823\n824\n825\n826\n827\n828\n829\n831\n832\n834\n835\n836\n837\n838\n839\n841\n842\n843\n845\n846\n847\n848\n849\n851\n852\n853\n854\n856\n857\n858\n859\n861\n862\n863\n864\n865\n867\n868\n869\n871\n872\n873\n874\n875\n876\n878\n879\n891\n892\n893\n894\n895\n896\n897\n898\n912\n913\n914\n915\n916\n917\n918\n919\n921\n923\n924\n925\n926\n927\n928\n929\n931\n932\n934\n935\n936\n937\n938\n939\n941\n942\n943\n945\n946\n947\n948\n949\n951\n952\n953\n954\n956\n957\n958\n959\n961\n962\n963\n964\n965\n967\n968\n969\n971\n972\n973\n974\n975\n976\n978\n979\n981\n982\n983\n984\n985\n986\n987\n989\nNumber of codes: 576",
+       "anyOrder": true
+      },
+      {
+       "name": "all digits different",
+       "stdin": "3 1\n",
+       "stdout": "123\n124\n125\n126\n127\n128\n129\n132\n134\n135\n136\n137\n138\n139\n142\n143\n145\n146\n147\n148\n149\n152\n153\n154\n156\n157\n158\n159\n162\n163\n164\n165\n167\n168\n169\n172\n173\n174\n175\n176\n178\n179\n182\n183\n184\n185\n186\n187\n189\n192\n193\n194\n195\n196\n197\n198\n213\n214\n215\n216\n217\n218\n219\n231\n234\n235\n236\n237\n238\n239\n241\n243\n245\n246\n247\n248\n249\n251\n253\n254\n256\n257\n258\n259\n261\n263\n264\n265\n267\n268\n269\n271\n273\n274\n275\n276\n278\n279\n281\n283\n284\n285\n286\n287\n289\n291\n293\n294\n295\n296\n297\n298\n312\n314\n315\n316\n317\n318\n319\n321\n324\n325\n326\n327\n328\n329\n341\n342\n345\n346\n347\n348\n349\n351\n352\n354\n356\n357\n358\n359\n361\n362\n364\n365\n367\n368\n369\n371\n372\n374\n375\n376\n378\n379\n381\n382\n384\n385\n386\n387\n389\n391\n392\n394\n395\n396\n397\n398\n412\n413\n415\n416\n417\n418\n419\n421\n423\n425\n426\n427\n428\n429\n431\n432\n435\n436\n437\n438\n439\n451\n452\n453\n456\n457\n458\n459\n461\n462\n463\n465\n467\n468\n469\n471\n472\n473\n475\n476\n478\n479\n481\n482\n483\n485\n486\n487\n489\n491\n492\n493\n495\n496\n497\n498\n512\n513\n514\n516\n517\n518\n519\n521\n523\n524\n526\n527\n528\n529\n531\n532\n534\n536\n537\n538\n539\n541\n542\n543\n546\n547\n548\n549\n561\n562\n563\n564\n567\n568\n569\n571\n572\n573\n574\n576\n578\n579\n581\n582\n583\n584\n586\n587\n589\n591\n592\n593\n594\n596\n597\n598\n612\n613\n614\n615\n617\n618\n619\n621\n623\n624\n625\n627\n628\n629\n631\n632\n634\n635\n637\n638\n639\n641\n642\n643\n645\n647\n648\n649\n651\n652\n653\n654\n657\n658\n659\n671\n672\n673\n674\n675\n678\n679\n681\n682\n683\n684\n685\n687\n689\n691\n692\n693\n694\n695\n697\n698\n712\n713\n714\n715\n716\n718\n719\n721\n723\n724\n725\n726\n728\n729\n731\n732\n734\n735\n736\n738\n739\n741\n742\n743\n745\n746\n748\n749\n751\n752\n753\n754\n756\n758\n759\n761\n762\n763\n764\n765\n768\n769\n781\n782\n783\n784\n785\n786\n789\n791\n792\n793\n794\n795\n796\n798\n812\n813\n814\n815\n816\n817\n819\n821\n823\n824\n825\n826\n827\n829\n831\n832\n834\n835\n836\n837\n839\n841\n842\n843\n845\n846\n847\n849\n851\n852\n853\n854\n856\n857\n859\n861\n862\n863\n864\n865\n867\n869\n871\n872\n873\n874\n875\n876\n879\n891\n892\n893\n894\n895\n896\n897\n912\n913\n914\n915\n916\n917\n918\n921\n923\n924\n925\n926\n927\n928\n931\n932\n934\n935\n936\n937\n938\n941\n942\n943\n945\n946\n947\n948\n951\n952\n953\n954\n956\n957\n958\n961\n962\n963\n964\n965\n967\n968\n971\n972\n973\n974\n975\n976\n978\n981\n982\n983\n984\n985\n986\n987\nNumber of codes: 504",
+       "anyOrder": true
+      },
+      {
+       "name": "four digits, p = 1",
+       "stdin": "4 1\n",
+       "stdout": "1234\n1235\n1236\n1237\n1238\n1239\n1243\n1245\n1246\n1247\n1248\n1249\n1253\n1254\n1256\n1257\n1258\n1259\n1263\n1264\n1265\n1267\n1268\n1269\n1273\n1274\n1275\n1276\n1278\n1279\n1283\n1284\n1285\n1286\n1287\n1289\n1293\n1294\n1295\n1296\n1297\n1298\n1324\n1325\n1326\n1327\n1328\n1329\n1342\n1345\n1346\n1347\n1348\n1349\n1352\n1354\n1356\n1357\n1358\n1359\n1362\n1364\n1365\n1367\n1368\n1369\n1372\n1374\n1375\n1376\n1378\n1379\n1382\n1384\n1385\n1386\n1387\n1389\n1392\n1394\n1395\n1396\n1397\n1398\n1423\n1425\n1426\n1427\n1428\n1429\n1432\n1435\n1436\n1437\n1438\n1439\n1452\n1453\n1456\n1457\n1458\n1459\n1462\n1463\n1465\n1467\n1468\n1469\n1472\n1473\n1475\n1476\n1478\n1479\n1482\n1483\n1485\n1486\n1487\n1489\n1492\n1493\n1495\n1496\n1497\n1498\n1523\n1524\n1526\n1527\n1528\n1529\n1532\n1534\n1536\n1537\n1538\n1539\n1542\n1543\n1546\n1547\n1548\n1549\n1562\n1563\n1564\n1567\n1568\n1569\n1572\n1573\n1574\n1576\n1578\n1579\n1582\n1583\n1584\n1586\n1587\n1589\n1592\n1593\n1594\n1596\n1597\n1598\n1623\n1624\n1625\n1627\n1628\n1629\n1632\n1634\n1635\n1637\n1638\n1639\n1642\n1643\n1645\n1647\n1648\n1649\n1652\n1653\n1654\n1657\n1658\n1659\n1672\n1673\n1674\n1675\n1678\n1679\n1682\n1683\n1684\n1685\n1687\n1689\n1692\n1693\n1694\n1695\n1697\n1698\n1723\n1724\n1725\n1726\n1728\n1729\n1732\n1734\n1735\n1736\n1738\n1739\n1742\n1743\n1745\n1746\n1748\n1749\n1752\n1753\n1754\n1756\n1758\n1759\n1762\n1763\n1764\n1765\n1768\n1769\n1782\n1783\n1784\n1785\n1786\n1789\n1792\n1793\n1794\n1795\n1796\n1798\n1823\n1824\n1825\n1826\n1827\n1829\n1832\n1834\n1835\n1836\n1837\n1839\n1842\n1843\n1845\n1846\n1847\n1849\n1852\n1853\n1854\n1856\n1857\n1859\n1862\n1863\n1864\n1865\n1867\n1869\n1872\n1873\n1874\n1875\n1876\n1879\n1892\n1893\n1894\n1895\n1896\n1897\n1923\n1924\n1925\n1926\n1927\n1928\n1932\n1934\n1935\n1936\n1937\n1938\n1942\n1943\n1945\n1946\n1947\n1948\n1952\n1953\n1954\n1956\n1957\n1958\n1962\n1963\n1964\n1965\n1967\n1968\n1972\n1973\n1974\n1975\n1976\n1978\n1982\n1983\n1984\n1985\n1986\n1987\n2134\n2135\n2136\n2137\n2138\n2139\n2143\n2145\n2146\n2147\n2148\n2149\n2153\n2154\n2156\n2157\n2158\n2159\n2163\n2164\n2165\n2167\n2168\n2169\n2173\n2174\n2175\n2176\n2178\n2179\n2183\n2184\n2185\n2186\n2187\n2189\n2193\n2194\n2195\n2196\n2197\n2198\n2314\n2315\n2316\n2317\n2318\n2319\n2341\n2345\n2346\n2347\n2348\n2349\n2351\n2354\n2356\n2357\n2358\n2359\n2361\n2364\n2365\n2367\n2368\n2369\n2371\n2374\n2375\n2376\n2378\n2379\n2381\n2384\n2385\n2386\n2387\n2389\n2391\n2394\n2395\n2396\n2397\n2398\n2413\n2415\n2416\n2417\n2418\n2419\n2431\n2435\n2436\n2437\n2438\n2439\n2451\n2453\n2456\n2457\n2458\n2459\n2461\n2463\n2465\n2467\n2468\n2469\n2471\n2473\n2475\n2476\n2478\n2479\n2481\n2483\n2485\n2486\n2487\n2489\n2491\n2493\n2495\n2496\n2497\n2498\n2513\n2514\n2516\n2517\n2518\n2519\n2531\n2534\n2536\n2537\n2538\n2539\n2541\n2543\n2546\n2547\n2548\n2549\n2561\n2563\n2564\n2567\n2568\n2569\n2571\n2573\n2574\n2576\n2578\n2579\n2581\n2583\n2584\n2586\n2587\n2589\n2591\n2593\n2594\n2596\n2597\n2598\n2613\n2614\n2615\n2617\n2618\n2619\n2631\n2634\n2635\n2637\n2638\n2639\n2641\n2643\n2645\n2647\n2648\n2649\n2651\n2653\n2654\n2657\n2658\n2659\n2671\n2673\n2674\n2675\n2678\n2679\n2681\n2683\n2684\n2685\n2687\n2689\n2691\n2693\n2694\n2695\n2697\n2698\n2713\n2714\n2715\n2716\n2718\n2719\n2731\n2734\n2735\n2736\n2738\n2739\n2741\n2743\n2745\n2746\n2748\n2749\n2751\n2753\n2754\n2756\n2758\n2759\n2761\n2763\n2764\n2765\n2768\n2769\n2781\n2783\n2784\n2785\n2786\n2789\n2791\n2793\n2794\n2795\n2796\n2798\n2813\n2814\n2815\n2816\n2817\n2819\n2831\n2834\n2835\n2836\n2837\n2839\n2841\n2843\n2845\n2846\n2847\n2849\n2851\n2853\n2854\n2856\n2857\n2859\n2861\n2863\n2864\n2865\n2867\n2869\n2871\n2873\n2874\n2875\n2876\n2879\n2891\n2893\n2894\n2895\n2896\n2897\n2913\n2914\n2915\n2916\n2917\n2918\n2931\n2934\n2935\n2936\n2937\n2938\n2941\n2943\n2945\n2946\n2947\n2948\n2951\n2953\n2954\n2956\n2957\n2958\n2961\n2963\n2964\n2965\n2967\n2968\n2971\n2973\n2974\n2975\n2976\n2978\n2981\n2983\n2984\n2985\n2986\n2987\n3124\n3125\n3126\n3127\n3128\n3129\n3142\n3145\n3146\n3147\n3148\n3149\n3152\n3154\n3156\n3157\n3158\n3159\n3162\n3164\n3165\n3167\n3168\n3169\n3172\n3174\n3175\n3176\n3178\n3179\n3182\n3184\n3185\n3186\n3187\n3189\n3192\n3194\n3195\n3196\n3197\n3198\n3214\n3215\n3216\n3217\n3218\n3219\n3241\n3245\n3246\n3247\n3248\n3249\n3251\n3254\n3256\n3257\n3258\n3259\n3261\n3264\n3265\n3267\n3268\n3269\n3271\n3274\n3275\n3276\n3278\n3279\n3281\n3284\n3285\n3286\n3287\n3289\n3291\n3294\n3295\n3296\n3297\n3298\n3412\n3415\n3416\n3417\n3418\n3419\n3421\n3425\n3426\n3427\n3428\n3429\n3451\n3452\n3456\n3457\n3458\n3459\n3461\n3462\n3465\n3467\n3468\n3469\n3471\n3472\n3475\n3476\n3478\n3479\n3481\n3482\n3485\n3486\n3487\n3489\n3491\n3492\n3495\n3496\n3497\n3498\n3512\n3514\n3516\n3517\n3518\n3519\n3521\n3524\n3526\n3527\n3528\n3529\n3541\n3542\n3546\n3547\n3548\n3549\n3561\n3562\n3564\n3567\n3568\n3569\n3571\n3572\n3574\n3576\n3578\n3579\n3581\n3582\n3584\n3586\n3587\n3589\n3591\n3592\n3594\n3596\n3597\n3598\n3612\n3614\n3615\n3617\n3618\n3619\n3621\n3624\n3625\n3627\n3628\n3629\n3641\n3642\n3645\n3647\n3648\n3649\n3651\n3652\n3654\n3657\n3658\n3659\n3671\n3672\n3674\n3675\n3678\n3679\n3681\n3682\n3684\n3685\n3687\n3689\n3691\n3692\n3694\n3695\n3697\n3698\n3712\n3714\n3715\n3716\n3718\n3719\n3721\n3724\n3725\n3726\n3728\n3729\n3741\n3742\n3745\n3746\n3748\n3749\n3751\n3752\n3754\n3756\n3758\n3759\n3761\n3762\n3764\n3765\n3768\n3769\n3781\n3782\n3784\n3785\n3786\n3789\n3791\n3792\n3794\n3795\n3796\n3798\n3812\n3814\n3815\n3816\n3817\n3819\n3821\n3824\n3825\n3826\n3827\n3829\n3841\n3842\n3845\n3846\n3847\n3849\n3851\n3852\n3854\n3856\n3857\n3859\n3861\n3862\n3864\n3865\n3867\n3869\n3871\n3872\n3874\n3875\n3876\n3879\n3891\n3892\n3894\n3895\n3896\n3897\n3912\n3914\n3915\n3916\n3917\n3918\n3921\n3924\n3925\n3926\n3927\n3928\n3941\n3942\n3945\n3946\n3947\n3948\n3951\n3952\n3954\n3956\n3957\n3958\n3961\n3962\n3964\n3965\n3967\n3968\n3971\n3972\n3974\n3975\n3976\n3978\n3981\n3982\n3984\n3985\n3986\n3987\n4123\n4125\n4126\n4127\n4128\n4129\n4132\n4135\n4136\n4137\n4138\n4139\n4152\n4153\n4156\n4157\n4158\n4159\n4162\n4163\n4165\n4167\n4168\n4169\n4172\n4173\n4175\n4176\n4178\n4179\n4182\n4183\n4185\n4186\n4187\n4189\n4192\n4193\n4195\n4196\n4197\n4198\n4213\n4215\n4216\n4217\n4218\n4219\n4231\n4235\n4236\n4237\n4238\n4239\n4251\n4253\n4256\n4257\n4258\n4259\n4261\n4263\n4265\n4267\n4268\n4269\n4271\n4273\n4275\n4276\n4278\n4279\n4281\n4283\n4285\n4286\n4287\n4289\n4291\n4293\n4295\n4296\n4297\n4298\n4312\n4315\n4316\n4317\n4318\n4319\n4321\n4325\n4326\n4327\n4328\n4329\n4351\n4352\n4356\n4357\n4358\n4359\n4361\n4362\n4365\n4367\n4368\n4369\n4371\n4372\n4375\n4376\n4378\n4379\n4381\n4382\n4385\n4386\n4387\n4389\n4391\n4392\n4395\n4396\n4397\n4398\n4512\n4513\n4516\n4517\n4518\n4519\n4521\n4523\n4526\n4527\n4528\n4529\n4531\n4532\n4536\n4537\n4538\n4539\n4561\n4562\n4563\n4567\n4568\n4569\n4571\n4572\n4573\n4576\n4578\n4579\n4581\n4582\n4583\n4586\n4587\n4589\n4591\n4592\n4593\n4596\n4597\n4598\n4612\n4613\n4615\n4617\n4618\n4619\n4621\n4623\n4625\n4627\n4628\n4629\n4631\n4632\n4635\n4637\n4638\n4639\n4651\n4652\n4653\n4657\n4658\n4659\n4671\n4672\n4673\n4675\n4678\n4679\n4681\n4682\n4683\n4685\n4687\n4689\n4691\n4692\n4693\n4695\n4697\n4698\n4712\n4713\n4715\n4716\n4718\n4719\n4721\n4723\n4725\n4726\n4728\n4729\n4731\n4732\n4735\n4736\n4738\n4739\n4751\n4752\n4753\n4756\n4758\n4759\n4761\n4762\n4763\n4765\n4768\n4769\n4781\n4782\n4783\n4785\n4786\n4789\n4791\n4792\n4793\n4795\n4796\n4798\n4812\n4813\n4815\n4816\n4817\n4819\n4821\n4823\n4825\n4826\n4827\n4829\n4831\n4832\n4835\n4836\n4837\n4839\n4851\n4852\n4853\n4856\n4857\n4859\n4861\n4862\n4863\n4865\n4867\n4869\n4871\n4872\n4873\n4875\n4876\n4879\n4891\n4892\n4893\n4895\n4896\n4897\n4912\n4913\n4915\n4916\n4917\n4918\n4921\n4923\n4925\n4926\n4927\n4928\n4931\n4932\n4935\n4936\n4937\n4938\n4951\n4952\n4953\n4956\n4957\n4958\n4961\n4962\n4963\n4965\n4967\n4968\n4971\n4972\n4973\n4975\n4976\n4978\n4981\n4982\n4983\n4985\n4986\n4987\n5123\n5124\n5126\n5127\n5128\n5129\n5132\n5134\n5136\n5137\n5138\n5139\n5142\n5143\n5146\n5147\n5148\n5149\n5162\n5163\n5164\n5167\n5168\n5169\n5172\n5173\n5174\n5176\n5178\n5179\n5182\n5183\n5184\n5186\n5187\n5189\n5192\n5193\n5194\n5196\n5197\n5198\n5213\n5214\n5216\n5217\n5218\n5219\n5231\n5234\n5236\n5237\n5238\n5239\n5241\n5243\n5246\n5247\n5248\n5249\n5261\n5263\n5264\n5267\n5268\n5269\n5271\n5273\n5274\n5276\n5278\n5279\n5281\n5283\n5284\n5286\n5287\n5289\n5291\n5293\n5294\n5296\n5297\n5298\n5312\n5314\n5316\n5317\n5318\n5319\n5321\n5324\n5326\n5327\n5328\n5329\n5341\n5342\n5346\n5347\n5348\n5349\n5361\n5362\n5364\n5367\n5368\n5369\n5371\n5372\n5374\n5376\n5378\n5379\n5381\n5382\n5384\n5386\n5387\n5389\n5391\n5392\n5394\n5396\n5397\n5398\n5412\n5413\n5416\n5417\n5418\n5419\n5421\n5423\n5426\n5427\n5428\n5429\n5431\n5432\n5436\n5437\n5438\n5439\n5461\n5462\n5463\n5467\n5468\n5469\n5471\n5472\n5473\n5476\n5478\n5479\n5481\n5482\n5483\n5486\n5487\n5489\n5491\n5492\n5493\n5496\n5497\n5498\n5612\n5613\n5614\n5617\n5618\n5619\n5621\n5623\n5624\n5627\n5628\n5629\n5631\n5632\n5634\n5637\n5638\n5639\n5641\n5642\n5643\n5647\n5648\n5649\n5671\n5672\n5673\n5674\n5678\n5679\n5681\n5682\n5683\n5684\n5687\n5689\n5691\n5692\n5693\n5694\n5697\n5698\n5712\n5713\n5714\n5716\n5718\n5719\n5721\n5723\n5724\n5726\n5728\n5729\n5731\n5732\n5734\n5736\n5738\n5739\n5741\n5742\n5743\n5746\n5748\n5749\n5761\n5762\n5763\n5764\n5768\n5769\n5781\n5782\n5783\n5784\n5786\n5789\n5791\n5792\n5793\n5794\n5796\n5798\n5812\n5813\n5814\n5816\n5817\n5819\n5821\n5823\n5824\n5826\n5827\n5829\n5831\n5832\n5834\n5836\n5837\n5839\n5841\n5842\n5843\n5846\n5847\n5849\n5861\n5862\n5863\n5864\n5867\n5869\n5871\n5872\n5873\n5874\n5876\n5879\n5891\n5892\n5893\n5894\n5896\n5897\n5912\n5913\n5914\n5916\n5917\n5918\n5921\n5923\n5924\n5926\n5927\n5928\n5931\n5932\n5934\n5936\n5937\n5938\n5941\n5942\n5943\n5946\n5947\n5948\n5961\n5962\n5963\n5964\n5967\n5968\n5971\n5972\n5973\n5974\n5976\n5978\n5981\n5982\n5983\n5984\n5986\n5987\n6123\n6124\n6125\n6127\n6128\n6129\n6132\n6134\n6135\n6137\n6138\n6139\n6142\n6143\n6145\n6147\n6148\n6149\n6152\n6153\n6154\n6157\n6158\n6159\n6172\n6173\n6174\n6175\n6178\n6179\n6182\n6183\n6184\n6185\n6187\n6189\n6192\n6193\n6194\n6195\n6197\n6198\n6213\n6214\n6215\n6217\n6218\n6219\n6231\n6234\n6235\n6237\n6238\n6239\n6241\n6243\n6245\n6247\n6248\n6249\n6251\n6253\n6254\n6257\n6258\n6259\n6271\n6273\n6274\n6275\n6278\n6279\n6281\n6283\n6284\n6285\n6287\n6289\n6291\n6293\n6294\n6295\n6297\n6298\n6312\n6314\n6315\n6317\n6318\n6319\n6321\n6324\n6325\n6327\n6328\n6329\n6341\n6342\n6345\n6347\n6348\n6349\n6351\n6352\n6354\n6357\n6358\n6359\n6371\n6372\n6374\n6375\n6378\n6379\n6381\n6382\n6384\n6385\n6387\n6389\n6391\n6392\n6394\n6395\n6397\n6398\n6412\n6413\n6415\n6417\n6418\n6419\n6421\n6423\n6425\n6427\n6428\n6429\n6431\n6432\n6435\n6437\n6438\n6439\n6451\n6452\n6453\n6457\n6458\n6459\n6471\n6472\n6473\n6475\n6478\n6479\n6481\n6482\n6483\n6485\n6487\n6489\n6491\n6492\n6493\n6495\n6497\n6498\n6512\n6513\n6514\n6517\n6518\n6519\n6521\n6523\n6524\n6527\n6528\n6529\n6531\n6532\n6534\n6537\n6538\n6539\n6541\n6542\n6543\n6547\n6548\n6549\n6571\n6572\n6573\n6574\n6578\n6579\n6581\n6582\n6583\n6584\n6587\n6589\n6591\n6592\n6593\n6594\n6597\n6598\n6712\n6713\n6714\n6715\n6718\n6719\n6721\n6723\n6724\n6725\n6728\n6729\n6731\n6732\n6734\n6735\n6738\n6739\n6741\n6742\n6743\n6745\n6748\n6749\n6751\n6752\n6753\n6754\n6758\n6759\n6781\n6782\n6783\n6784\n6785\n6789\n6791\n6792\n6793\n6794\n6795\n6798\n6812\n6813\n6814\n6815\n6817\n6819\n6821\n6823\n6824\n6825\n6827\n6829\n6831\n6832\n6834\n6835\n6837\n6839\n6841\n6842\n6843\n6845\n6847\n6849\n6851\n6852\n6853\n6854\n6857\n6859\n6871\n6872\n6873\n6874\n6875\n6879\n6891\n6892\n6893\n6894\n6895\n6897\n6912\n6913\n6914\n6915\n6917\n6918\n6921\n6923\n6924\n6925\n6927\n6928\n6931\n6932\n6934\n6935\n6937\n6938\n6941\n6942\n6943\n6945\n6947\n6948\n6951\n6952\n6953\n6954\n6957\n6958\n6971\n6972\n6973\n6974\n6975\n6978\n6981\n6982\n6983\n6984\n6985\n6987\n7123\n7124\n7125\n7126\n7128\n7129\n7132\n7134\n7135\n7136\n7138\n7139\n7142\n7143\n7145\n7146\n7148\n7149\n7152\n7153\n7154\n7156\n7158\n7159\n7162\n7163\n7164\n7165\n7168\n7169\n7182\n7183\n7184\n7185\n7186\n7189\n7192\n7193\n7194\n7195\n7196\n7198\n7213\n7214\n7215\n7216\n7218\n7219\n7231\n7234\n7235\n7236\n7238\n7239\n7241\n7243\n7245\n7246\n7248\n7249\n7251\n7253\n7254\n7256\n7258\n7259\n7261\n7263\n7264\n7265\n7268\n7269\n7281\n7283\n7284\n7285\n7286\n7289\n7291\n7293\n7294\n7295\n7296\n7298\n7312\n7314\n7315\n7316\n7318\n7319\n7321\n7324\n7325\n7326\n7328\n7329\n7341\n7342\n7345\n7346\n7348\n7349\n7351\n7352\n7354\n7356\n7358\n7359\n7361\n7362\n7364\n7365\n7368\n7369\n7381\n7382\n7384\n7385\n7386\n7389\n7391\n7392\n7394\n7395\n7396\n7398\n7412\n7413\n7415\n7416\n7418\n7419\n7421\n7423\n7425\n7426\n7428\n7429\n7431\n7432\n7435\n7436\n7438\n7439\n7451\n7452\n7453\n7456\n7458\n7459\n7461\n7462\n7463\n7465\n7468\n7469\n7481\n7482\n7483\n7485\n7486\n7489\n7491\n7492\n7493\n7495\n7496\n7498\n7512\n7513\n7514\n7516\n7518\n7519\n7521\n7523\n7524\n7526\n7528\n7529\n7531\n7532\n7534\n7536\n7538\n7539\n7541\n7542\n7543\n7546\n7548\n7549\n7561\n7562\n7563\n7564\n7568\n7569\n7581\n7582\n7583\n7584\n7586\n7589\n7591\n7592\n7593\n7594\n7596\n7598\n7612\n7613\n7614\n7615\n7618\n7619\n7621\n7623\n7624\n7625\n7628\n7629\n7631\n7632\n7634\n7635\n7638\n7639\n7641\n7642\n7643\n7645\n7648\n7649\n7651\n7652\n7653\n7654\n7658\n7659\n7681\n7682\n7683\n7684\n7685\n7689\n7691\n7692\n7693\n7694\n7695\n7698\n7812\n7813\n7814\n7815\n7816\n7819\n7821\n7823\n7824\n7825\n7826\n7829\n7831\n7832\n7834\n7835\n7836\n7839\n7841\n7842\n7843\n7845\n7846\n7849\n7851\n7852\n7853\n7854\n7856\n7859\n7861\n7862\n7863\n7864\n7865\n7869\n7891\n7892\n7893\n7894\n7895\n7896\n7912\n7913\n7914\n7915\n7916\n7918\n7921\n7923\n7924\n7925\n7926\n7928\n7931\n7932\n7934\n7935\n7936\n7938\n7941\n7942\n7943\n7945\n7946\n7948\n7951\n7952\n7953\n7954\n7956\n7958\n7961\n7962\n7963\n7964\n7965\n7968\n7981\n7982\n7983\n7984\n7985\n7986\n8123\n8124\n8125\n8126\n8127\n8129\n8132\n8134\n8135\n8136\n8137\n8139\n8142\n8143\n8145\n8146\n8147\n8149\n8152\n8153\n8154\n8156\n8157\n8159\n8162\n8163\n8164\n8165\n8167\n8169\n8172\n8173\n8174\n8175\n8176\n8179\n8192\n8193\n8194\n8195\n8196\n8197\n8213\n8214\n8215\n8216\n8217\n8219\n8231\n8234\n8235\n8236\n8237\n8239\n8241\n8243\n8245\n8246\n8247\n8249\n8251\n8253\n8254\n8256\n8257\n8259\n8261\n8263\n8264\n8265\n8267\n8269\n8271\n8273\n8274\n8275\n8276\n8279\n8291\n8293\n8294\n8295\n8296\n8297\n8312\n8314\n8315\n8316\n8317\n8319\n8321\n8324\n8325\n8326\n8327\n8329\n8341\n8342\n8345\n8346\n8347\n8349\n8351\n8352\n8354\n8356\n8357\n8359\n8361\n8362\n8364\n8365\n8367\n8369\n8371\n8372\n8374\n8375\n8376\n8379\n8391\n8392\n8394\n8395\n8396\n8397\n8412\n8413\n8415\n8416\n8417\n8419\n8421\n8423\n8425\n8426\n8427\n8429\n8431\n8432\n8435\n8436\n8437\n8439\n8451\n8452\n8453\n8456\n8457\n8459\n8461\n8462\n8463\n8465\n8467\n8469\n8471\n8472\n8473\n8475\n8476\n8479\n8491\n8492\n8493\n8495\n8496\n8497\n8512\n8513\n8514\n8516\n8517\n8519\n8521\n8523\n8524\n8526\n8527\n8529\n8531\n8532\n8534\n8536\n8537\n8539\n8541\n8542\n8543\n8546\n8547\n8549\n8561\n8562\n8563\n8564\n8567\n8569\n8571\n8572\n8573\n8574\n8576\n8579\n8591\n8592\n8593\n8594\n8596\n8597\n8612\n8613\n8614\n8615\n8617\n8619\n8621\n8623\n8624\n8625\n8627\n8629\n8631\n8632\n8634\n8635\n8637\n8639\n8641\n8642\n8643\n8645\n8647\n8649\n8651\n8652\n8653\n8654\n8657\n8659\n8671\n8672\n8673\n8674\n8675\n8679\n8691\n8692\n8693\n8694\n8695\n8697\n8712\n8713\n8714\n8715\n8716\n8719\n8721\n8723\n8724\n8725\n8726\n8729\n8731\n8732\n8734\n8735\n8736\n8739\n8741\n8742\n8743\n8745\n8746\n8749\n8751\n8752\n8753\n8754\n8756\n8759\n8761\n8762\n8763\n8764\n8765\n8769\n8791\n8792\n8793\n8794\n8795\n8796\n8912\n8913\n8914\n8915\n8916\n8917\n8921\n8923\n8924\n8925\n8926\n8927\n8931\n8932\n8934\n8935\n8936\n8937\n8941\n8942\n8943\n8945\n8946\n8947\n8951\n8952\n8953\n8954\n8956\n8957\n8961\n8962\n8963\n8964\n8965\n8967\n8971\n8972\n8973\n8974\n8975\n8976\n9123\n9124\n9125\n9126\n9127\n9128\n9132\n9134\n9135\n9136\n9137\n9138\n9142\n9143\n9145\n9146\n9147\n9148\n9152\n9153\n9154\n9156\n9157\n9158\n9162\n9163\n9164\n9165\n9167\n9168\n9172\n9173\n9174\n9175\n9176\n9178\n9182\n9183\n9184\n9185\n9186\n9187\n9213\n9214\n9215\n9216\n9217\n9218\n9231\n9234\n9235\n9236\n9237\n9238\n9241\n9243\n9245\n9246\n9247\n9248\n9251\n9253\n9254\n9256\n9257\n9258\n9261\n9263\n9264\n9265\n9267\n9268\n9271\n9273\n9274\n9275\n9276\n9278\n9281\n9283\n9284\n9285\n9286\n9287\n9312\n9314\n9315\n9316\n9317\n9318\n9321\n9324\n9325\n9326\n9327\n9328\n9341\n9342\n9345\n9346\n9347\n9348\n9351\n9352\n9354\n9356\n9357\n9358\n9361\n9362\n9364\n9365\n9367\n9368\n9371\n9372\n9374\n9375\n9376\n9378\n9381\n9382\n9384\n9385\n9386\n9387\n9412\n9413\n9415\n9416\n9417\n9418\n9421\n9423\n9425\n9426\n9427\n9428\n9431\n9432\n9435\n9436\n9437\n9438\n9451\n9452\n9453\n9456\n9457\n9458\n9461\n9462\n9463\n9465\n9467\n9468\n9471\n9472\n9473\n9475\n9476\n9478\n9481\n9482\n9483\n9485\n9486\n9487\n9512\n9513\n9514\n9516\n9517\n9518\n9521\n9523\n9524\n9526\n9527\n9528\n9531\n9532\n9534\n9536\n9537\n9538\n9541\n9542\n9543\n9546\n9547\n9548\n9561\n9562\n9563\n9564\n9567\n9568\n9571\n9572\n9573\n9574\n9576\n9578\n9581\n9582\n9583\n9584\n9586\n9587\n9612\n9613\n9614\n9615\n9617\n9618\n9621\n9623\n9624\n9625\n9627\n9628\n9631\n9632\n9634\n9635\n9637\n9638\n9641\n9642\n9643\n9645\n9647\n9648\n9651\n9652\n9653\n9654\n9657\n9658\n9671\n9672\n9673\n9674\n9675\n9678\n9681\n9682\n9683\n9684\n9685\n9687\n9712\n9713\n9714\n9715\n9716\n9718\n9721\n9723\n9724\n9725\n9726\n9728\n9731\n9732\n9734\n9735\n9736\n9738\n9741\n9742\n9743\n9745\n9746\n9748\n9751\n9752\n9753\n9754\n9756\n9758\n9761\n9762\n9763\n9764\n9765\n9768\n9781\n9782\n9783\n9784\n9785\n9786\n9812\n9813\n9814\n9815\n9816\n9817\n9821\n9823\n9824\n9825\n9826\n9827\n9831\n9832\n9834\n9835\n9836\n9837\n9841\n9842\n9843\n9845\n9846\n9847\n9851\n9852\n9853\n9854\n9856\n9857\n9861\n9862\n9863\n9864\n9865\n9867\n9871\n9872\n9873\n9874\n9875\n9876\nNumber of codes: 3024",
+       "anyOrder": true
+      },
+      {
+       "name": "four digits, p = 2",
+       "stdin": "4 2\n",
+       "check": "assert lines[-1] == 'Number of codes: 4608', 'there are 4608 codes'\nassert len(set(lines)) == 4609, 'every code once'"
+      }
+     ],
+     "rubric": [
+      "5p: meaning of x[k], the values it can take, and why this is backtracking",
+      "5p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading n and p, preparing x and the counter",
+      "8p: the recursive function with the loop over 1..9",
+      "6p: both conditions checked before going further",
+      "3p: printing each code when n digits are chosen, and the final count"
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c7 p7",
+      "c8 p7"
+     ]
+    }
+   ]
+  }
+ ]
+}

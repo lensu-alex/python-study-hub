@@ -1,0 +1,302 @@
+{
+ "id": "past-2020",
+ "title": "Exam February 2020 · series 13 and 14",
+ "kind": "past",
+ "date": "3 February 2020",
+ "focus": "The real written exam of 3 February 2020 (series 13 and 14), translated into English. Original marks times 10. On this paper Subjects 1 and 2 are compulsory and you solve only one of Subjects 3 and 4. The input and output formats for Subjects 2-4 are ours, and the original also accepts pseudocode there. The paper does not state the duration; 120 minutes is the usual time.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 1,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 10,
+     "q": "Write a function `factorise` that returns the prime factorisation of a natural number n ≥ 2 as a dictionary with pairs of the form prime divisor: exponent. For example, for n = 600 the function must return the dictionary `{2: 3, 3: 1, 5: 2}`. Global variables are not allowed in this subject.",
+     "answer": "We try d = 2, 3, 4, ... While d divides n, we divide n by d and add 1 to the exponent of d. We stop when n becomes 1. Each d that divides what is left of n is prime, because all the smaller primes were already removed.\nA faster variant stops at d·d > n and adds the remaining n (if it is larger than 1) as a prime with exponent 1.",
+     "sol": "def factorise(n):\n    result = {}      # prime divisor: exponent\n    d = 2\n    while n > 1:\n        while n % d == 0:\n            result[d] = result.get(d, 0) + 1\n            n = n // d\n        d += 1\n    return result\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "factorise(600)",
+       "value": "{2: 3, 3: 1, 5: 2}"
+      },
+      {
+       "name": "a prime number",
+       "call": "factorise(97)",
+       "value": "{97: 1}"
+      },
+      {
+       "name": "a power",
+       "call": "factorise(1024)",
+       "value": "{2: 10}"
+      },
+      {
+       "name": "the smallest",
+       "call": "factorise(2)",
+       "value": "{2: 1}"
+      }
+     ],
+     "rubric": [
+      "2p: header and a returned dictionary, without global variables",
+      "4p: the prime divisors are found",
+      "4p: the exponents are counted correctly"
+     ],
+     "refs": [
+      "c6 p11",
+      "c2 p2",
+      "c7 p1"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 10,
+     "q": "Write a function `number_from` that returns the natural number that corresponds to a dictionary of the form described in part a). For example, for the dictionary `{2: 1, 7: 2}` the function must return the number 98. Global variables are not allowed in this subject.",
+     "answer": "The number is the product of all the powers divisor ** exponent. We start the product from 1 and go through the pairs of the dictionary with `items()`. For an empty dictionary the function returns 1, which is exactly what part c) needs for two numbers without common divisors.",
+     "sol": "def number_from(d):\n    product = 1\n    for prime, exponent in d.items():\n        product *= prime ** exponent\n    return product\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "number_from({2: 1, 7: 2})",
+       "value": "98"
+      },
+      {
+       "name": "three primes",
+       "call": "number_from({2: 3, 3: 1, 5: 2})",
+       "value": "600"
+      },
+      {
+       "name": "empty dictionary",
+       "call": "number_from({})",
+       "value": "1"
+      }
+     ],
+     "rubric": [
+      "2p: header with the dictionary as parameter, a returned value, no global variables",
+      "4p: going through the keys and values of the dictionary",
+      "4p: the product of powers, started from 1"
+     ],
+     "refs": [
+      "c6 p18",
+      "c7 p1"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Using useful calls of both functions defined above, write a function `gcd` that computes the greatest common divisor of two natural numbers greater than or equal to 2. For example, for the numbers 120 and 18 the function must return 6. (This part can be solved even if parts a) and b) were not, by writing only the headers of the functions used. Global variables are not allowed.)",
+     "answer": "The greatest common divisor is the product of the common prime divisors, each at the smaller of its two exponents. We factorise both numbers with `factorise`, build the dictionary of the common primes with the minimum exponents, and turn it into a number with `number_from`.\n120 = 2^3 · 3 · 5 and 18 = 2 · 3^2, so the common dictionary is {2: 1, 3: 1} and the result is 6. If there are no common primes, the dictionary is empty and the result is 1.\nEuclid's algorithm would be faster, but the statement asks for calls of both functions.",
+     "sol": "def factorise(n):\n    result = {}\n    d = 2\n    while n > 1:\n        while n % d == 0:\n            result[d] = result.get(d, 0) + 1\n            n = n // d\n        d += 1\n    return result\n\ndef number_from(d):\n    product = 1\n    for prime, exponent in d.items():\n        product *= prime ** exponent\n    return product\n\ndef gcd(a, b):\n    fa = factorise(a)\n    fb = factorise(b)\n    common = {}      # common prime: the smaller exponent\n    for prime in fa:\n        if prime in fb:\n            common[prime] = min(fa[prime], fb[prime])\n    return number_from(common)\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "gcd(120, 18)",
+       "value": "6"
+      },
+      {
+       "name": "no common divisor",
+       "call": "gcd(35, 12)",
+       "value": "1"
+      },
+      {
+       "name": "equal numbers",
+       "call": "gcd(48, 48)",
+       "value": "48"
+      },
+      {
+       "name": "one divides the other",
+       "call": "gcd(7, 49)",
+       "value": "7"
+      }
+     ],
+     "rubric": [
+      "3p: `factorise` called for both numbers",
+      "4p: the dictionary with the common primes and the minimum exponents",
+      "3p: the result obtained with `number_from` and returned"
+     ],
+     "refs": [
+      "c6 p15",
+      "c7 p22",
+      "c7 p1"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "State the problem of scheduling shows in a single hall and write an algorithm in pseudocode or a Python program that solves it with the Greedy technique. Justify briefly the correctness of the algorithm/program and its complexity. Full marks are given only for solutions with a complexity of at most O(n log n).\nFor the program use this format. Input: n, then n lines with the natural numbers s_i and f_i, the start and the finish of show i (s_i < f_i). Output: the maximum number of shows and, on the second line, the indices of the scheduled shows (numbered from 1), in any order.",
+     "code": "Input:\n6\n10 12\n9 10\n11 13\n12 14\n9 15\n14 16\n\nOutput:\n4\n2 1 4 6",
+     "note": "On this paper Subject 2 was compulsory. The original does not fix the format of the input and output; the format and the example here are ours.",
+     "answer": "Statement. We know n shows by their time intervals [s_i, f_i), all on the same day. In a single hall only one show can take place at a time. Schedule a maximum number of shows that do not overlap. Show j can follow show i if s_j ≥ f_i.\n\nDescription. Sort the shows increasingly by their finishing time. Take the first one. Then go through the others in this order and schedule a show if it starts at or after the moment when the last scheduled one finishes.\n\nWhy Greedy. At each step we take the show that finishes earliest among those that still fit, the choice that leaves the hall free as early as possible, and we never cancel it.\n\nCorrectness. Let g_1, g_2, ..., g_k be the shows chosen by the algorithm and o_1, o_2, ..., o_m an optimal schedule, both in order of time. g_1 finishes no later than o_1, because it finishes first of all. So replacing o_1 by g_1 gives a schedule that is still correct and has the same number of shows. Suppose that the first i shows are already the same. Then o_(i+1) starts after g_i finishes, so it was a candidate when g_(i+1) was chosen, and g_(i+1) finishes no later. We can replace it too. In the end the optimal schedule begins with all of g_1, ..., g_k. If it had one more show, that show would start after g_k finishes and the algorithm would have taken it. So k = m.\nOther rules fail: sorting by the starting time (a very long show may start first) or by the duration (a short show may overlap two others that are compatible).\n\nComplexity. Sorting costs O(n log n), and the loop costs O(n). In total O(n log n).",
+     "sol": "n = int(input())\nshows = []               # tuples (finish, start, index)\nfor i in range(1, n + 1):\n    s, f = [int(v) for v in input().split()]\n    shows.append((f, s, i))\nshows.sort()             # increasingly by the finishing time\n\nchosen = []              # indices of the scheduled shows\nfree_from = None         # the moment from which the hall is free\nfor f, s, i in shows:\n    if free_from is None or s >= free_from:\n        chosen.append(i)\n        free_from = f\n\nprint(len(chosen))\nprint(*chosen)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "6\n10 12\n9 10\n11 13\n12 14\n9 15\n14 16\n",
+       "check": "shows = [(10, 12), (9, 10), (11, 13), (12, 14), (9, 15), (14, 16)]\nassert lines[0] == '4', 'the maximum is 4'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 4, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      },
+      {
+       "name": "one show",
+       "stdin": "1\n10 11\n",
+       "check": "shows = [(10, 11)]\nassert lines[0] == '1', 'the maximum is 1'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 1, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      },
+      {
+       "name": "the early long show is a trap",
+       "stdin": "4\n8 20\n9 10\n10 11\n11 12\n",
+       "check": "shows = [(8, 20), (9, 10), (10, 11), (11, 12)]\nassert lines[0] == '3', 'the maximum is 3'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 3, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      },
+      {
+       "name": "the short show is a trap",
+       "stdin": "3\n8 12\n11 14\n13 18\n",
+       "check": "shows = [(8, 12), (11, 14), (13, 18)]\nassert lines[0] == '2', 'the maximum is 2'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 2, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      },
+      {
+       "name": "all at the same time",
+       "stdin": "3\n10 12\n10 12\n10 12\n",
+       "check": "shows = [(10, 12), (10, 12), (10, 12)]\nassert lines[0] == '1', 'the maximum is 1'\nchosen = [int(v) for v in lines[1].split()]\nassert len(chosen) == len(set(chosen)) == 1, 'wrong number of shows'\nt = sorted(shows[i - 1] for i in chosen)\nassert all(a[1] <= b[0] for a, b in zip(t, t[1:])), 'two shows overlap'"
+      }
+     ],
+     "rubric": [
+      "5p: the problem stated completely: what is given, the restriction, what is maximised",
+      "3p: short description and why the algorithm is Greedy",
+      "5p: argument that the choice of the earliest finish is correct",
+      "2p: complexity stated and justified",
+      "5p: sorting by the finishing time",
+      "7p: the loop that schedules a show when it starts after the last one finishes (with ≥)",
+      "3p: reading the data and printing the result"
+     ],
+     "refs": [
+      "s5 p7",
+      "c7 p15",
+      "c7 p16"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "From a metal bar with a length of n metres we can cut pieces of any length from 1 to n metres (a natural number). Knowing the prices of the pieces of 1, 2, ..., n metres, write an algorithm in pseudocode or a Python program that finds a way to cut the bar so that the gain obtained by selling all the pieces is maximum. For example, for a bar of length n = 5 metres with the prices p = (2, 5, 6, 8, 10) RON, the maximum gain is 12 RON, obtained by cutting the bar into one piece of 1 metre and two pieces of 2 metres. State the complexity of the solution. Full marks are given only for a complexity of at most O(n²).\nFor the program use this format. Input: n, then the n prices (natural numbers) on one line. Output: the maximum gain and, on the second line, the lengths of the pieces, in any order.",
+     "code": "Input:\n5\n2 5 6 8 10\n\nOutput:\n12\n1 2 2",
+     "answer": "Description. Let best[i] be the maximum gain for a bar of i metres, and first[i] the length of one piece cut in that solution.\nbest[0] = 0\nbest[i] = max(p[l] + best[i - l]) for l = 1, 2, ..., i.\nThe answer is best[n]. The pieces are found by starting from i = n, writing down first[i] and going on with i - first[i], until 0.\n\nWhy Dynamic Programming. The problem for i metres is solved from the same problem for shorter bars. The same shorter bar appears in many ways of cutting, so its result is computed once and stored.\n\nCorrectness. In an optimal cutting of i metres there is a piece of some length l. The other i - l metres must be cut optimally too, otherwise a better cutting of them would increase the total. We try all the values of l (l = i means that the bar is not cut), so the maximum is right.\nFor the example: best = 0, 2, 5, 7, 10, 12.\n\nComplexity. For each i we try i lengths: 1 + 2 + ... + n = n(n+1)/2 steps, so O(n²) time and O(n) memory. Trying all the ways of cutting would take exponential time: there are 2^(n-1) of them.",
+     "sol": "n = int(input())\np = [0] + [int(v) for v in input().split()]     # p[l] = price of a piece of l metres\n\nbest = [0] * (n + 1)      # best[i] = maximum gain for i metres\nfirst = [0] * (n + 1)     # first[i] = one piece used in the best cutting of i metres\nfor i in range(1, n + 1):\n    best[i] = -1\n    for l in range(1, i + 1):\n        if p[l] + best[i - l] > best[i]:\n            best[i] = p[l] + best[i - l]\n            first[i] = l\n\nprint(best[n])\npieces = []\ni = n\nwhile i > 0:\n    pieces.append(first[i])\n    i -= first[i]\nprint(*pieces)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "5\n2 5 6 8 10\n",
+       "check": "p = [2, 5, 6, 8, 10]\nassert lines[0] == '12', 'the maximum gain is 12'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= v <= len(p) for v in r) and sum(r) == len(p), 'the pieces must add up to the length of the bar'\nassert sum(p[v - 1] for v in r) == 12, 'the pieces do not give the printed gain'"
+      },
+      {
+       "name": "do not cut",
+       "stdin": "4\n1 2 3 20\n",
+       "check": "p = [1, 2, 3, 20]\nassert lines[0] == '20', 'the maximum gain is 20'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= v <= len(p) for v in r) and sum(r) == len(p), 'the pieces must add up to the length of the bar'\nassert sum(p[v - 1] for v in r) == 20, 'the pieces do not give the printed gain'"
+      },
+      {
+       "name": "one metre",
+       "stdin": "1\n7\n",
+       "check": "p = [7]\nassert lines[0] == '7', 'the maximum gain is 7'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= v <= len(p) for v in r) and sum(r) == len(p), 'the pieces must add up to the length of the bar'\nassert sum(p[v - 1] for v in r) == 7, 'the pieces do not give the printed gain'"
+      },
+      {
+       "name": "only pieces of 1 metre",
+       "stdin": "6\n5 6 7 8 9 10\n",
+       "check": "p = [5, 6, 7, 8, 9, 10]\nassert lines[0] == '30', 'the maximum gain is 30'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= v <= len(p) for v in r) and sum(r) == len(p), 'the pieces must add up to the length of the bar'\nassert sum(p[v - 1] for v in r) == 30, 'the pieces do not give the printed gain'"
+      },
+      {
+       "name": "eight metres",
+       "stdin": "8\n1 5 8 9 10 17 17 20\n",
+       "check": "p = [1, 5, 8, 9, 10, 17, 17, 20]\nassert lines[0] == '22', 'the maximum gain is 22'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= v <= len(p) for v in r) and sum(r) == len(p), 'the pieces must add up to the length of the bar'\nassert sum(p[v - 1] for v in r) == 22, 'the pieces do not give the printed gain'"
+      }
+     ],
+     "rubric": [
+      "3p: what the table means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "3p: reading n and the prices, with the lengths matched to the right positions",
+      "8p: computing best[1..n] with the two loops",
+      "6p: remembering the piece chosen and rebuilding the cutting",
+      "3p: printing the gain and the pieces"
+     ],
+     "refs": [
+      "c8 p4",
+      "c8 p6",
+      "c5 p8"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4",
+     "points": 30,
+     "q": "An admission exam has n tests P_1, P_2, ..., P_n (1 ≤ n ≤ 20). On each test P_i a candidate can get a natural number of points from 0 to M_i (1 ≤ M_i ≤ 10). To be admitted, a candidate must get a total of at least R points (1 ≤ R ≤ 200). Knowing n, M_1, M_2, ..., M_n and R, write an algorithm in pseudocode or a Python program that prints all the combinations of points that a candidate can get on the tests P_1, P_2, ..., P_n so that he is admitted. For example, for n = 3, M = (5, 4, 7) and R = 14 the possible combinations are (3,4,7), (4,3,7), (4,4,6), (4,4,7), (5,2,7), (5,3,6), (5,3,7), (5,4,5), (5,4,6) and (5,4,7).\nFor the program use this format. Input: n, then the n numbers M_i on one line, then R. Output: one combination per line, in the form (3, 4, 7), or nothing if the candidate cannot be admitted.",
+     "code": "Input:\n3\n5 4 7\n14\n\nOutput:\n(3, 4, 7)\n(4, 3, 7)\n(4, 4, 6)\n(4, 4, 7)\n(5, 2, 7)\n(5, 3, 6)\n(5, 3, 7)\n(5, 4, 5)\n(5, 4, 6)\n(5, 4, 7)",
+     "answer": "Description. x[pos] is the number of points on test pos, with values from 0 to M[pos]. Let total be the points on the tests chosen so far and rest the maximum that can still be obtained on the remaining tests. After choosing a value we check that total + rest ≥ R: if even the maximum on all the other tests is not enough, the branch is abandoned. When all n tests have points, the condition becomes total ≥ R, so the combination is a solution and is printed.\n\nWhy backtracking. All the solutions are required, each is a list of n values chosen one after another from known sets, and partial solutions that cannot succeed are dropped.\n\nCorrectness. The condition total + rest ≥ R is necessary: the points obtained later cannot be more than rest. So the branches cut contain no solution. It is also enough to guarantee that a branch leads to something, because the candidate may get the maximum on all the other tests. So the program never goes into a branch without solutions. Every combination is tried at most once, so nothing is repeated.\n\nComplexity. Exponential: there can be up to (M_1 + 1)·...·(M_n + 1) combinations and all the good ones must be printed. The statement says that the complexity does not matter for this subject. Without the pruning, the program would generate all the combinations and test the sum at the end, which is correct but much slower when R is large.",
+     "sol": "n = int(input())\nM = [int(v) for v in input().split()]     # M[i] = maximum points on test i\nR = int(input())\nx = [0] * n                               # x[pos] = points on test pos\n\ndef back(pos, total):\n    # total = points on the tests before pos\n    rest = sum(M[pos + 1:])               # the most that can be obtained after test pos\n    for points in range(M[pos] + 1):\n        if total + points + rest >= R:\n            x[pos] = points\n            if pos == n - 1:\n                print(\"(\" + \", \".join([str(v) for v in x]) + \")\")\n            else:\n                back(pos + 1, total + points)\n\nback(0, 0)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "3\n5 4 7\n14\n",
+       "stdout": "(3, 4, 7)\n(4, 3, 7)\n(4, 4, 6)\n(4, 4, 7)\n(5, 2, 7)\n(5, 3, 6)\n(5, 3, 7)\n(5, 4, 5)\n(5, 4, 6)\n(5, 4, 7)",
+       "anyOrder": true
+      },
+      {
+       "name": "cannot be admitted",
+       "stdin": "2\n2 3\n6\n",
+       "stdout": ""
+      },
+      {
+       "name": "only the maximum is enough",
+       "stdin": "4\n1 2 3 4\n10\n",
+       "stdout": "(1, 2, 3, 4)"
+      },
+      {
+       "name": "one test",
+       "stdin": "1\n4\n2\n",
+       "stdout": "(2)\n(3)\n(4)",
+       "anyOrder": true
+      },
+      {
+       "name": "twenty tests",
+       "stdin": "20\n10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10\n200\n",
+       "stdout": "(10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10)"
+      }
+     ],
+     "rubric": [
+      "5p: meaning of x[k], the values it can take, and why this is backtracking",
+      "5p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading n, M and R",
+      "8p: the recursive function with the loop over the points from 0 to M_i",
+      "6p: the final condition total ≥ R, and a continuation condition that cuts hopeless branches",
+      "3p: printing each combination in the required form"
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c8 p7"
+     ]
+    }
+   ]
+  }
+ ],
+ "must": 2
+}

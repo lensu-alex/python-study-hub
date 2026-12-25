@@ -1,0 +1,313 @@
+{
+ "id": "practice-06",
+ "title": "Practice paper 6",
+ "kind": "practice",
+ "focus": "Practice paper in the style of the real written exam: a keyword parameter with a default value, a logarithmic recursion, trading a comic book, the backpack, rearranging letters. Subject 1 is compulsory. Of Subjects 2, 3 and 4 solve at most two, of your choice. Explain every solution: short description, why it is that technique, correctness, complexity.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 2,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Write a function `split_numbers` that receives a variable number of integers and an optional keyword parameter `limit`, with the default value 10, and returns a dictionary with the keys \"small\" and \"large\". The value of the key \"small\" is the list of the numbers smaller than or equal to limit, and the value of the key \"large\" is the list of the numbers greater than limit. The lists contain no duplicates and are sorted: \"small\" increasingly and \"large\" decreasingly. Both keys always exist.\nFor example, the call `split_numbers(12, 3, 10, 40, 3, 12)` returns `{\"small\": [3, 10], \"large\": [40, 12]}`, and `split_numbers(12, 3, 40, limit=30)` returns `{\"small\": [3, 12], \"large\": [40]}`.",
+     "answer": "The parameter `limit=10` is written after `*numbers`, so it can be given only by name; otherwise its value would be collected in numbers. `set(numbers)` removes the duplicates. The two lists are built with conditions and sorted with `sorted`, the second one with `reverse=True`.\nBoth keys are created at the start, so they exist even if a list is empty.",
+     "sol": "def split_numbers(*numbers, limit=10):\n    result = {\"small\": [], \"large\": []}\n    for x in set(numbers):\n        if x <= limit:\n            result[\"small\"].append(x)\n        else:\n            result[\"large\"].append(x)\n    result[\"small\"].sort()\n    result[\"large\"].sort(reverse=True)\n    return result\n",
+     "tests": [
+      {
+       "name": "example 1",
+       "call": "split_numbers(12, 3, 10, 40, 3, 12)",
+       "value": "{\"small\": [3, 10], \"large\": [40, 12]}"
+      },
+      {
+       "name": "example 2",
+       "call": "split_numbers(12, 3, 40, limit=30)",
+       "value": "{\"small\": [3, 12], \"large\": [40]}"
+      },
+      {
+       "name": "negative limit",
+       "call": "split_numbers(0, -5, -7, limit=-5)",
+       "value": "{\"small\": [-7, -5], \"large\": [0]}"
+      },
+      {
+       "name": "no numbers",
+       "call": "split_numbers()",
+       "value": "{\"small\": [], \"large\": []}"
+      }
+     ],
+     "rubric": [
+      "4p: header with `*args` followed by the keyword parameter with a default value",
+      "5p: the numbers divided correctly, with limit itself among the small ones",
+      "3p: no duplicates",
+      "3p: the right order in each list, and the dictionary returned with both keys"
+     ],
+     "refs": [
+      "c7 p4",
+      "c7 p14",
+      "c6 p3"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "`grades` is a dictionary with pairs {name: non-empty list of grades}. Replace the dots in `best = [...]` with a list comprehension so that the list contains the names of the students whose mean is at least 9. For example, for `grades = {\"Ana\": [9, 10], \"Dan\": [8, 9], \"Eva\": [9]}` the list is `[\"Ana\", \"Eva\"]`.",
+     "answer": "`best = [name for name, marks in grades.items() if sum(marks) / len(marks) >= 9]`\n`items()` gives pairs (key, value), unpacked in name and marks. The variant `[name for name in grades if sum(grades[name]) / len(grades[name]) >= 9]` is just as good. The division must be `/`, not `//`, although with the limit 9 both give the same answer here.",
+     "sol": "grades = {\"Ana\": [9, 10], \"Dan\": [8, 9], \"Eva\": [9]}\nbest = [name for name, marks in grades.items() if sum(marks) / len(marks) >= 9]\nprint(best)\n",
+     "tests": [
+      {
+       "name": "the list",
+       "call": "best",
+       "value": "['Ana', 'Eva']"
+      },
+      {
+       "name": "printed",
+       "stdin": "",
+       "stdout": "['Ana', 'Eva']"
+      }
+     ],
+     "rubric": [
+      "2p: correct shape, going through the names and their lists",
+      "3p: the mean and the condition"
+     ],
+     "refs": [
+      "c5 p1",
+      "c6 p18"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Consider the recursive function below. Determine its complexity when it is called for a list L of n integers: `f(L, 0, n-1)`. What would the complexity be if the recursive calls received slices of the list, `f(lst[:k+1])` and `f(lst[k+1:])`, instead of indices?",
+     "code": "def f(lst, p, u):\n    if p == u:\n        return lst[p]\n    k = (p + u) // 2\n    if lst[k] % 2 == 0:\n        return f(lst, p, k)\n    else:\n        return f(lst, k + 1, u)",
+     "answer": "There are two recursive calls in the text, but each execution makes only one of them, on about half of the positions. The rest is O(1), because only indices are passed.\nT(n) = T(n/2) + O(1), T(1) = O(1).\nMaster Theorem: a = 1, b = 2, k = 0, p = 0. Since a = b^k = 1 and p > -1, T(n) = Θ(n^0 · log n) = Θ(log n).\nDirectly: n becomes 1 after log2(n) halvings.\nThe complexity is O(log n), as for binary search.\nWith slices, each call would copy about n/2 elements: T(n) = T(n/2) + Θ(n), so a = 1 < b^k = 2 and T(n) = Θ(n).",
+     "rubric": [
+      "3p: the recurrence T(n) = T(n/2) + O(1), noticing that only one of the two calls is executed",
+      "2p: the constants a, b, k, p are identified, or the halvings are counted",
+      "2p: the conclusion O(log n)",
+      "3p: with slices, T(n) = T(n/2) + O(n), so O(n)"
+     ],
+     "refs": [
+      "cx p6",
+      "c8 p6",
+      "s6 p6"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n).\nTudor trades a rare comic book. He knows its price on each of the next n days (natural numbers). At any moment he can own at most one copy. On a day he can buy a copy at the price of that day, or sell the copy he owns (he may also sell and buy again on the same day). He can make as many transactions as he likes, and at the beginning and at the end he owns no copy. Write a Python program that reads from the keyboard the number n ≥ 1 and the n prices (on one line), and prints the maximum profit and then, on separate lines, the transactions that give it, in the form a -> b (he buys on day a and sells on day b, with a < b), in chronological order. The solution is not unique. If no profit is possible, only 0 is printed.",
+     "code": "Input:\n7\n3 1 4 6 5 9 2\n\nOutput:\n9\n2 -> 4\n5 -> 6",
+     "answer": "Description. Compare each pair of neighbouring days. If the price rises from day i to day i + 1, buy on day i and sell on day i + 1. The profit is the sum of all the rises. To make fewer transactions, consecutive rises are joined: we buy at the beginning of a rising stretch and sell at its end.\n\nWhy Greedy. For each pair of days we decide on the spot, looking only at the two prices, and never change the decision.\n\nCorrectness. A transaction that buys on day a and sells on day b brings p_b - p_a = (p_(a+1) - p_a) + ... + (p_b - p_(b-1)), the sum of the daily changes between a and b. The transactions do not overlap, because he owns at most one copy, so each daily change is counted at most once. So the profit of any plan is a sum of some daily changes, and it cannot be larger than the sum of all the positive ones. Our plan obtains exactly this sum, so it is optimal.\nThe idea \"buy at the minimum and sell at the maximum\" with a single transaction is not enough: for 1, 5, 2, 6 it gives 5, but 1 -> 2 and 3 -> 4 give 8.\n\nComplexity. One pass over the prices: O(n), the same as reading them.",
+     "sol": "n = int(input())\np = [int(v) for v in input().split()]\n\nprofit = 0\ndeals = []             # pairs (day of buying, day of selling), from 1\ni = 0\nwhile i < n - 1:\n    if p[i + 1] > p[i]:\n        start = i      # a rising stretch begins here\n        while i < n - 1 and p[i + 1] > p[i]:\n            i += 1\n        profit += p[i] - p[start]\n        deals.append((start + 1, i + 1))\n    else:\n        i += 1\n\nprint(profit)\nfor a, b in deals:\n    print(a, \"->\", b)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "7\n3 1 4 6 5 9 2\n",
+       "check": "p = [3, 1, 4, 6, 5, 9, 2]\nassert lines[0] == '9', 'the maximum profit is 9'\ntotal = 0\nlast = 0\nfor l in lines[1:]:\n    a, b = [int(v) for v in l.split(' -> ')]\n    assert last <= a < b <= len(p), 'he must sell after he buys and before he buys again'\n    total += p[b - 1] - p[a - 1]\n    last = b\nassert total == 9, 'the transactions do not give the printed profit'"
+      },
+      {
+       "name": "one day",
+       "stdin": "1\n5\n",
+       "check": "p = [5]\nassert lines[0] == '0', 'the maximum profit is 0'\ntotal = 0\nlast = 0\nfor l in lines[1:]:\n    a, b = [int(v) for v in l.split(' -> ')]\n    assert last <= a < b <= len(p), 'he must sell after he buys and before he buys again'\n    total += p[b - 1] - p[a - 1]\n    last = b\nassert total == 0, 'the transactions do not give the printed profit'"
+      },
+      {
+       "name": "prices only fall",
+       "stdin": "4\n9 7 7 1\n",
+       "check": "p = [9, 7, 7, 1]\nassert lines[0] == '0', 'the maximum profit is 0'\ntotal = 0\nlast = 0\nfor l in lines[1:]:\n    a, b = [int(v) for v in l.split(' -> ')]\n    assert last <= a < b <= len(p), 'he must sell after he buys and before he buys again'\n    total += p[b - 1] - p[a - 1]\n    last = b\nassert total == 0, 'the transactions do not give the printed profit'"
+      },
+      {
+       "name": "rises until the end",
+       "stdin": "4\n1 5 2 6\n",
+       "check": "p = [1, 5, 2, 6]\nassert lines[0] == '8', 'the maximum profit is 8'\ntotal = 0\nlast = 0\nfor l in lines[1:]:\n    a, b = [int(v) for v in l.split(' -> ')]\n    assert last <= a < b <= len(p), 'he must sell after he buys and before he buys again'\n    total += p[b - 1] - p[a - 1]\n    last = b\nassert total == 8, 'the transactions do not give the printed profit'"
+      },
+      {
+       "name": "equal prices inside a rise",
+       "stdin": "4\n1 3 3 4\n",
+       "check": "p = [1, 3, 3, 4]\nassert lines[0] == '3', 'the maximum profit is 3'\ntotal = 0\nlast = 0\nfor l in lines[1:]:\n    a, b = [int(v) for v in l.split(' -> ')]\n    assert last <= a < b <= len(p), 'he must sell after he buys and before he buys again'\n    total += p[b - 1] - p[a - 1]\n    last = b\nassert total == 3, 'the transactions do not give the printed profit'"
+      }
+     ],
+     "rubric": [
+      "4p: short description of the algorithm and why it is Greedy",
+      "4p: argument that taking all the rises is optimal (profit = sum of daily changes)",
+      "2p: complexity stated and justified",
+      "3p: reading n and the prices",
+      "8p: all the rises are used and the profit is computed in one pass",
+      "6p: the transactions are built correctly, including a rise that lasts until the last day",
+      "3p: printing the profit and the transactions, and the case with no profit"
+     ],
+     "refs": [
+      "s5 p10",
+      "c8 p6",
+      "c8 p9"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n·G).\nBefore a climb, Horia chooses what to put in his backpack, which can hold at most G kilograms. He has n objects. Object i weighs w_i kilograms and is worth v_i points to him (non-zero natural numbers). An object is either taken whole or left at home. Write a Python program that reads from the keyboard G ≥ 1 and n ≥ 1 (on one line), the n weights (on one line) and the n values (on one line), and prints the maximum total value and, on the next line, the numbers of the chosen objects, in increasing order (an empty line if none fits). The solution is not unique.",
+     "code": "Input:\n10 4\n6 5 5 1\n13 10 10 1\n\nOutput:\n20\n2 3",
+     "answer": "Description. It is the 0/1 knapsack problem. Let best[i][g] be the maximum value that can be obtained with the first i objects and a backpack that holds g kilograms.\nbest[0][g] = 0\nbest[i][g] = best[i-1][g], if w_i > g (the object does not fit)\nbest[i][g] = max(best[i-1][g], best[i-1][g - w_i] + v_i), otherwise (we leave it or take it).\nThe answer is best[n][G]. To find the objects, go from i = n down to 1 with g = G. If best[i][g] is different from best[i-1][g], object i was taken, and g drops by w_i.\n\nWhy Dynamic Programming. The problem with i objects is solved from the same problem with i - 1 objects and one of two capacities. The same pair (i, g) is needed many times, so the results are stored in a matrix.\n\nCorrectness. In an optimal solution object i is either left or taken. If it is left, the others are an optimal choice from the first i - 1 objects for capacity g. If it is taken, the others must be optimal for capacity g - w_i, otherwise a better choice would increase the total. We compare both cases.\nGreedy by value per kilogram works only when objects can be cut. Here it fails: for G = 10, weights 6, 5, 5 and values 13, 10, 10 it takes only the first object (13), but the other two give 20.\n\nComplexity. (n + 1)(G + 1) values, each computed in O(1): O(n·G) time and memory. Trying all the subsets would take O(2^n).",
+     "sol": "G, n = [int(x) for x in input().split()]\nw = [0] + [int(x) for x in input().split()]     # weights, from index 1\nv = [0] + [int(x) for x in input().split()]     # values, from index 1\n\n# best[i][g] = maximum value with the first i objects and capacity g\nbest = [[0] * (G + 1) for i in range(n + 1)]\nfor i in range(1, n + 1):\n    for g in range(G + 1):\n        best[i][g] = best[i - 1][g]             # object i is left at home\n        if w[i] <= g and best[i - 1][g - w[i]] + v[i] > best[i][g]:\n            best[i][g] = best[i - 1][g - w[i]] + v[i]     # object i is taken\n\ntaken = []\ng = G\nfor i in range(n, 0, -1):\n    if best[i][g] != best[i - 1][g]:\n        taken.append(i)\n        g -= w[i]\ntaken.reverse()\n\nprint(best[n][G])\nprint(*taken)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "10 4\n6 5 5 1\n13 10 10 1\n",
+       "check": "w, v = [6, 5, 5, 1], [13, 10, 10, 1]\nassert lines[0] == '20', 'the maximum value is 20'\nr = [int(x) for x in lines[1].split()] if len(lines) > 1 else []\nassert r == sorted(set(r)) and all(1 <= i <= len(w) for i in r), 'different objects, in increasing order'\nassert sum(w[i - 1] for i in r) <= 10, 'too heavy'\nassert sum(v[i - 1] for i in r) == 20, 'the objects do not give the printed value'"
+      },
+      {
+       "name": "nothing fits",
+       "stdin": "3 2\n4 9\n10 10\n",
+       "check": "w, v = [4, 9], [10, 10]\nassert lines[0] == '0', 'the maximum value is 0'\nr = [int(x) for x in lines[1].split()] if len(lines) > 1 else []\nassert r == sorted(set(r)) and all(1 <= i <= len(w) for i in r), 'different objects, in increasing order'\nassert sum(w[i - 1] for i in r) <= 3, 'too heavy'\nassert sum(v[i - 1] for i in r) == 0, 'the objects do not give the printed value'"
+      },
+      {
+       "name": "everything fits",
+       "stdin": "20 3\n4 9 2\n1 2 3\n",
+       "check": "w, v = [4, 9, 2], [1, 2, 3]\nassert lines[0] == '6', 'the maximum value is 6'\nr = [int(x) for x in lines[1].split()] if len(lines) > 1 else []\nassert r == sorted(set(r)) and all(1 <= i <= len(w) for i in r), 'different objects, in increasing order'\nassert sum(w[i - 1] for i in r) <= 20, 'too heavy'\nassert sum(v[i - 1] for i in r) == 6, 'the objects do not give the printed value'"
+      },
+      {
+       "name": "one object, exact weight",
+       "stdin": "7 1\n7\n5\n",
+       "check": "w, v = [7], [5]\nassert lines[0] == '5', 'the maximum value is 5'\nr = [int(x) for x in lines[1].split()] if len(lines) > 1 else []\nassert r == sorted(set(r)) and all(1 <= i <= len(w) for i in r), 'different objects, in increasing order'\nassert sum(w[i - 1] for i in r) <= 7, 'too heavy'\nassert sum(v[i - 1] for i in r) == 5, 'the objects do not give the printed value'"
+      },
+      {
+       "name": "light objects win",
+       "stdin": "8 4\n8 3 3 2\n9 4 4 3\n",
+       "check": "w, v = [8, 3, 3, 2], [9, 4, 4, 3]\nassert lines[0] == '11', 'the maximum value is 11'\nr = [int(x) for x in lines[1].split()] if len(lines) > 1 else []\nassert r == sorted(set(r)) and all(1 <= i <= len(w) for i in r), 'different objects, in increasing order'\nassert sum(w[i - 1] for i in r) <= 8, 'too heavy'\nassert sum(v[i - 1] for i in r) == 11, 'the objects do not give the printed value'"
+      }
+     ],
+     "rubric": [
+      "3p: what the table means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "3p: reading the data in the given layout",
+      "8p: filling the matrix with the two cases (left or taken) and the test w_i ≤ g",
+      "6p: rebuilding the chosen objects from the matrix",
+      "3p: printing the value and the objects in increasing order"
+     ],
+     "refs": [
+      "c5 p11",
+      "c5 p12",
+      "c8 p3"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4a",
+     "points": 25,
+     "q": "Corina makes up names for the characters of her stories by changing the order of the letters of a given word. A name is easy to pronounce if it has no two neighbouring vowels (the vowels are a, e, i, o, u). Write a Python program that reads from the keyboard a non-empty word made of lowercase letters, in which letters may be repeated, and prints all the different easy names that use all the letters of the word, one per line. Each name must be printed only once. If there is none, the program prints \"Impossible\".",
+     "code": "Input:\nbanana\n\nOutput:\nabanan\nabanna\nabnana\nanaban\nanabna\nananab\nananba\nanbana\nannaba\nbanana\nnabana\nnanaba",
+     "answer": "Description. The name is built letter by letter: x[pos] is the letter on position pos. The candidates are the different letters of the word. A letter c is accepted if:\n- it was used fewer times than it appears in the word;\n- c and the letter before it are not both vowels.\nWhen all n positions are filled, the name is printed.\n\nWhy backtracking. All the solutions are required, each is a list of n values chosen one after another, and a partial name that breaks a rule is abandoned at once.\n\nCorrectness. A letter used too many times or two neighbouring vowels remain in any continuation, so the cut branches contain no solution. A list of n letters in which no letter is used more often than in the word uses each letter exactly as often as the word. The names are not repeated, because at each position we try every different letter only once. If we permuted the positions of the letters instead, a word such as \"anna\" would give every name four times.\n\nComplexity. Exponential: up to n! names for a word with different letters, and all must be printed.",
+     "sol": "word = input().strip()\nn = len(word)\nletters = sorted(set(word))     # the different letters of the word\nx = [\"\"] * n                    # x[pos] = the letter on position pos\nfound = False                   # becomes True at the first solution\n\ndef back(pos):\n    global found\n    for c in letters:\n        # the letter is still available and does not make two neighbouring vowels\n        if x[:pos].count(c) < word.count(c) and (pos == 0 or c not in \"aeiou\" or x[pos - 1] not in \"aeiou\"):\n            x[pos] = c\n            if pos == n - 1:\n                found = True\n                print(*x, sep=\"\")\n            else:\n                back(pos + 1)\n\nback(0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "banana\n",
+       "stdout": "abanan\nabanna\nabnana\nanaban\nanabna\nananab\nananba\nanbana\nannaba\nbanana\nnabana\nnanaba",
+       "anyOrder": true
+      },
+      {
+       "name": "too many vowels",
+       "stdin": "aeon\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "one letter",
+       "stdin": "z\n",
+       "stdout": "z"
+      },
+      {
+       "name": "repeated letters",
+       "stdin": "anna\n",
+       "stdout": "anan\nanna\nnana",
+       "anyOrder": true
+      },
+      {
+       "name": "different letters",
+       "stdin": "corina\n",
+       "stdout": "acinor\nacinro\nacirno\naciron\nacniro\nacnori\naconir\naconri\nacorin\nacorni\nacrino\nacroni\nanciro\nancori\nanicor\nanicro\nanirco\naniroc\nanocir\nanocri\nanorci\nanoric\nanrico\nanroci\narcino\narconi\naricno\naricon\narinco\narinoc\narnico\narnoci\narocin\narocni\naronci\naronic\ncaniro\ncanori\ncarino\ncaroni\ncinaro\ncinora\ncirano\ncirona\nconari\nconira\ncorani\ncorina\nicanor\nicanro\nicarno\nicaron\nicnaro\nicnora\niconar\niconra\nicoran\nicorna\nicrano\nicrona\ninacor\ninacro\ninarco\ninaroc\nincaro\nincora\ninocar\ninocra\ninorac\ninorca\ninraco\ninroca\niracno\niracon\niranco\niranoc\nircano\nircona\nirnaco\nirnoca\nirocan\nirocna\nironac\nironca\nnaciro\nnacori\nnarico\nnaroci\nnicaro\nnicora\nniraco\nniroca\nnocari\nnocira\nnoraci\nnorica\nocanir\nocanri\nocarin\nocarni\nocinar\nocinra\nociran\nocirna\nocnari\nocnira\nocrani\nocrina\nonacir\nonacri\nonarci\nonaric\noncari\noncira\nonicar\nonicra\nonirac\nonirca\nonraci\nonrica\noracin\noracni\noranci\noranic\norcani\norcina\norican\noricna\norinac\norinca\nornaci\nornica\nracino\nraconi\nranico\nranoci\nricano\nricona\nrinaco\nrinoca\nrocani\nrocina\nronaci\nronica",
+       "anyOrder": true
+      }
+     ],
+     "rubric": [
+      "4p: meaning of x[k], the values it can take, and why this is backtracking",
+      "4p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading the word and preparing the different letters",
+      "6p: the recursive function with the loop over the letters",
+      "5p: the number of uses of a letter (no repeated names) and the neighbouring vowels",
+      "3p: printing the name as one word and the message \"Impossible\""
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c5 p5"
+     ]
+    },
+    {
+     "id": "4b",
+     "points": 5,
+     "q": "Change a single instruction of the program so that it prints only the easy names that are palindromes (they read the same in both directions).",
+     "code": "For the word rotor:\nortro\nrotor\nFor the word banana the program prints Impossible.",
+     "answer": "Only the test for a complete solution changes: `if pos == n - 1:` becomes `if pos == n - 1 and x == x[::-1]:`. But then the `else` branch would call back(n) for the names that are not palindromes. That call accepts no letter, because all of them are already used, so it prints nothing and the program stays correct.\nThe last letter is known only at the end, so the whole name is compared with its reverse there.",
+     "sol": "word = input().strip()\nn = len(word)\nletters = sorted(set(word))     # the different letters of the word\nx = [\"\"] * n                    # x[pos] = the letter on position pos\nfound = False                   # becomes True at the first solution\n\ndef back(pos):\n    global found\n    for c in letters:\n        # the letter is still available and does not make two neighbouring vowels\n        if x[:pos].count(c) < word.count(c) and (pos == 0 or c not in \"aeiou\" or x[pos - 1] not in \"aeiou\"):\n            x[pos] = c\n            if pos == n - 1 and x == x[::-1]:\n                found = True\n                print(*x, sep=\"\")\n            else:\n                back(pos + 1)\n\nback(0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "palindromes",
+       "stdin": "anna\n",
+       "stdout": "anna",
+       "anyOrder": true
+      },
+      {
+       "name": "odd length",
+       "stdin": "rotor\n",
+       "stdout": "ortro\nrotor",
+       "anyOrder": true
+      },
+      {
+       "name": "no palindrome",
+       "stdin": "banana\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "one letter",
+       "stdin": "a\n",
+       "stdout": "a"
+      }
+     ],
+     "rubric": [
+      "3p: the right instruction is found and changed (only one)",
+      "2p: the new condition is correct and explained"
+     ],
+     "refs": [
+      "c5 p2"
+     ]
+    }
+   ]
+  }
+ ]
+}

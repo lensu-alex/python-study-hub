@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Written Exams</title>
+<link rel="stylesheet" href="assets/app.css?v=13a5f496">
+<link rel="stylesheet" href="assets/theme.css?v=dbb21647">
+<script>try { var t = localStorage.getItem('pa.theme'); if (t) document.documentElement.dataset.theme = JSON.parse(t); } catch (e) {}</script>
+<style>
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.ex-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+.ex-card h3 { font-size: 19px; }
+.ex-card .focus { color: var(--muted); font-size: 14px; }
+.xchips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.ex-card .foot { margin-top: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ex-card .att { font-size: 13px; color: var(--muted); }
+.ex-card .att a { margin-right: 6px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.panel.warn { background: var(--warn-soft); border-color: transparent; }
+.selfmark { margin-top: 12px; font-weight: 600; }
+.selfmark select { font: inherit; margin: 0 4px; }
+.panel.bad { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+.panel pre, .xq pre, .yours { font: 13.5px/1.5 var(--mono); background: var(--surface-2); padding: 10px 12px; border-radius: 8px; overflow-x: auto; margin: 8px 0 0; white-space: pre-wrap; }
+.pred { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pred th, .pred td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.pred th { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+.pred td.c { text-align: center; white-space: nowrap; }
+.pred .hot { color: var(--accent); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+
+.bar { position: sticky; top: 56px; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 -20px 24px; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bar .clock { font: 600 18px var(--mono); }
+.bar .clock.late { color: var(--bad); }
+.bar .grow { flex: 1; }
+.rules { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+.rules li { margin: 3px 0; }
+.subj { margin: 30px 0 10px; font-size: 20px; }
+.subj small { font: 13px var(--sans); color: var(--muted); font-weight: 400; }
+.xq { margin: 0 0 18px; padding-left: 14px; border-left: 3px solid var(--line); }
+.xq .qt { margin-bottom: 8px; }
+.xq .pts { font: 600 12.5px var(--mono); color: var(--muted); margin-right: 6px; }
+.xq .nb { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+.xq textarea { width: 100%; min-height: 88px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font: 15px/1.5 var(--sans); color: var(--ink); resize: vertical; }
+.xq textarea:focus { border-color: var(--accent); outline: none; }
+
+.score-big { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.score-big b { font: 600 52px/1 var(--serif); }
+.score-big span { color: var(--muted); }
+.sbars { display: grid; gap: 8px; margin-top: 16px; }
+.sbar { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 10px; align-items: center; font-size: 14px; }
+.sbar .meter { grid-column: 1 / -1; }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.xres .xq { border-left-color: var(--line); }
+.xres .xq.full { border-left-color: var(--good); }
+.xres .xq.partial { border-left-color: var(--warn); }
+.xres .xq.wrong, .xres .xq.blank { border-left-color: var(--bad); }
+.badge { display: inline-block; font: 600 12.5px var(--mono); padding: 2px 8px; border-radius: 6px; margin-right: 6px; }
+.badge.full { background: var(--good-soft); color: var(--good); }
+.badge.partial { background: var(--warn-soft); color: var(--warn); }
+.badge.wrong, .badge.blank { background: var(--bad-soft); color: var(--bad); }
+.fb { margin-top: 8px; }
+.xmiss { margin: 6px 0 0 18px; font-size: 14px; color: var(--muted); }
+details.model { margin-top: 8px; font-size: 14.5px; }
+details.model summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+details.model .ma { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; margin-top: 6px; white-space: pre-wrap; }
+details.model ul { margin: 6px 0 0 18px; color: var(--muted); font-size: 13.5px; }
+.refs { font-size: 13px; margin-top: 6px; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 10px; }
+.spin { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: sp 1s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  .nav { display: none; }
+  .bar { top: 56px; }
+  .score-big b { font-size: 42px; }
+}
+.xq textarea, .yours { font: 14px/1.5 var(--mono); tab-size: 4; }
+.yours { white-space: pre-wrap; }
+@media (pointer: coarse) { .xq textarea { font-size: 16px; } }
+@media (max-width: 600px) { .bar { margin: 0 -16px 20px; padding: 10px 16px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html#/" aria-label="Python Study Hub, home">
+    <span class="brand-mark">py</span>
+    <span class="brand-name">Python <span>study hub</span></span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="index.html#/" data-nav="home">Lectures</a>
+    <a href="python.html" data-nav="lab">Learn Python</a>
+    <a href="python.html#/tests" data-nav="tests">Lab tests</a>
+    <a href="exams.html" data-nav="exams" aria-current="page">Exams</a>
+    <a href="index.html#/practice" data-nav="practice">Exam exercises</a>
+    <a href="index.html#/quiz" data-nav="quiz">Quizzes</a>
+    <a href="index.html#/cards" data-nav="cards">Flashcards</a>
+    <a href="index.html#/cheats" data-nav="cheats">Cheat sheet</a>
+    <a href="index.html#/glossary" data-nav="gloss">Glossary</a>
+  </nav>
+  <span class="search"></span>
+  <button id="theme" class="icon-btn" type="button" title="Switch between light and dark" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main id="app"><p class="boot">Loading…</p></main>
+
+<script>
+'use strict';
+const app = document.getElementById('app');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pa.exam.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('pa.exam.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  del(k) { try { localStorage.removeItem('pa.exam.' + k); } catch (e) { /* private mode */ } },
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const pts = n => (Math.round(n * 2) / 2).toString().replace('.5', '½').replace(/^0½$/, '½');
+const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+const KINDS = { c: 'Lecture', s: 'Seminar' };
+const refLink = r => { const m = /^(\w+?)(\d*) p(\d+)$/.exec(r.trim()); return m ? `<a href="index.html#/doc/${m[1]}${m[2]}/${m[3]}" target="_blank">${m[1] === 'cx' ? 'Master Theorem notes' : (KINDS[m[1]] || m[1]) + ' ' + m[2]}, page ${m[3]}</a>` : esc(r); };
+// The paper: Subject 1 is compulsory, then the best `choose` of the others count, plus the free points.
+const tally = (ex, got) => {
+  const by = ex.subjects.map(s => ({ n: s.n, v: s.parts.reduce((a, p) => a + (got[p.id] || 0), 0) }));
+  if (!ex.choose) return (ex.bonus || 0) + by.reduce((a, s) => a + s.v, 0);
+  const must = ex.must || 1;
+  return (ex.bonus || 0) + by.slice(0, must).reduce((a, s) => a + s.v, 0) + by.slice(must).map(s => s.v).sort((a, b) => b - a).slice(0, ex.choose).reduce((a, b) => a + b, 0);
+};
+// Paper code: Tab indents, Enter keeps the indent.
+const codeKeys = t => t.addEventListener('keydown', e => {
+  const s = t.selectionStart, v = t.value;
+  if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); t.setRangeText('    ', s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+  else if (e.key === 'Enter') { const l = v.slice(v.lastIndexOf('\n', s - 1) + 1, s), ind = /^\s*/.exec(l)[0] + (/:\s*$/.test(l) && /^\s*(def|if|elif|else|for|while|try|except|with)\b/.test(l) ? '    ' : ''); if (ind) { e.preventDefault(); t.setRangeText('\n' + ind, s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); } }
+});
+const model = p => `<div class="ma">${md(p.answer)}</div>${p.sol ? `<pre>${esc(p.sol)}</pre><p><button class="btn ghost" type="button" data-play="${esc(p.id)}">Run it in the playground ↗</button></p>` : ''}`;
+const playKeys = ex => app.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (!b) return; const p = ex.subjects.flatMap(s => s.parts).find(x => x.id === b.dataset.play), t = (p.tests || [])[0] || {};
+  let c = p.sol; if (t.call) c += `\n\nprint(${t.call})\n`;
+  try { localStorage.setItem('pa.py.code.play', JSON.stringify(c)); localStorage.setItem('pa.py.io.play', JSON.stringify({ stdin: t.stdin || '', files: t.files || {} })); } catch (err) { /* private mode */ }
+  window.open('python.html#/play', '_blank', 'noopener'); });
+let timer = null, poll = null;
+
+document.getElementById('theme').onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('pa.theme', JSON.stringify(next)); } catch (e) { /* private mode */ }
+};
+
+async function api(path, body) {
+  const r = await fetch('api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  return r.json();
+}
+
+// Without the local server (e.g. on GitHub Pages) the papers are read straight from exams/bank/ and you mark
+// your answers yourself against the model answers; with the server, Claude grades them.
+let OFFLINE = false, BANK = null;
+async function bank() {
+  if (!BANK) {
+    const ids = await (await fetch('exams/bank/index.json')).json();
+    BANK = await Promise.all(ids.map(id => fetch(`exams/bank/${id}.json`).then(r => r.json())));
+  }
+  return BANK;
+}
+const selfBest = e => { const r = store.get('self.' + e.id, null); return r && r.scores && Object.keys(r.scores).length && e.subjects[0].parts ? tally(e, r.scores) : null; };
+
+function offline() {
+  app.innerHTML = `<div class="page narrow"><div class="page-head"><h1>Written exams</h1>
+    <p>The exams and the grader run on your laptop, so this page needs the local exam server.</p></div>
+    <div class="panel warn"><p><b>Start it from a terminal in the study-hub folder:</b></p>
+    <pre>python3 exams/server.py --open</pre>
+    <p style="margin-top:10px">Then use <a href="http://localhost:8646/exams.html">http://localhost:8646/exams.html</a>.
+    It works the same on the Mac and on Linux. Grading uses the <code>claude</code> command (Claude Code), with your own login.</p></div></div>`;
+}
+
+/* ---------- router ---------- */
+function route() {
+  clearInterval(timer); clearInterval(poll);
+  window.scrollTo(0, 0);
+  const p = location.hash.replace(/^#\/?/, '').split('/');
+  if (p[0] === 'take' && p[1]) return take(p[1]);
+  if (p[0] === 'result' && p[1] && p[2]) return result(p[1], p[2]);
+  if (p[0] === 'self' && p[1]) return selfCheck(p[1]);
+  home();
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- home ---------- */
+const KINDSQ = [
+  ['1a · 15 points', 'Write a function with a variable number of parameters that returns a dictionary, a set or a number', '#/practice/exam/func', 'Functions and dictionaries'],
+  ['1b · 5 points', 'Replace the dots with one list comprehension', '#/practice/exam/comp', 'Comprehensions'],
+  ['1c · 10 points', 'Find the complexity of a recursive function', '#/practice/exam/rec', 'Recurrences'],
+  ['2 · 30 points', 'Greedy, usually in O(n log n), with a proof that the choice is right', '#/practice/exam/greedy', 'Greedy arguments'],
+  ['3 · 30 points', 'Dynamic Programming, usually in O(n²), often with the solution rebuilt', '#/practice/exam/dp', 'DP recurrences'],
+  ['4 · 30 points', 'Backtracking: print all solutions, then change one instruction', '#/practice/exam/back', 'Backtracking'],
+];
+
+async function home() {
+  let data;
+  try { data = await api('exams'); OFFLINE = false; } catch (e) {
+    try { data = { exams: (await bank()).map(e => ({ ...e, attempts: [] })), grader: true }; OFFLINE = true; } catch (e2) { return offline(); }
+  }
+  const card = e => {
+    const done = e.attempts.filter(a => a.status === 'graded');
+    const best = done.length ? Math.max(...done.map(a => a.score)) : selfBest(e);
+    const draft = store.get('draft.' + e.id, null);
+    const att = e.attempts.slice(-4).map(a => `<a href="#/result/${e.id}/${a.attempt}">${a.status === 'graded' ? fmt(a.score) + '/' + a.total : a.status === 'error' ? 'error' : 'grading…'}</a>`).join('');
+    return `<article class="ex-card">
+      <h3>${esc(e.title)}</h3>
+      ${e.focus ? `<p class="focus">${md(e.focus)}</p>` : ''}
+      <div class="xchips">${e.subjects.map(s => `<span class="chip">${esc(s.title)} · ${s.points}</span>`).join('')}</div>
+      <div class="foot">
+        <a class="btn" href="#/take/${e.id}">${draft ? 'Continue' : 'Start'}</a>
+        <span class="att">${e.total} pts · ${e.minutes} min${e.partial ? ' · first pages only' : ''}${best != null ? ` · ${done.length ? 'best' : 'self-marked'} <b>${fmt(best)}</b>` : ''}<br>${att}${!done.length && store.get('self.' + e.id, null) ? `<a href="#/self/${e.id}">last attempt</a>` : ''}</span>
+      </div></article>`;
+  };
+  const practice = data.exams.filter(e => e.kind !== 'past'), past = data.exams.filter(e => e.kind === 'past');
+  app.innerHTML = `<div class="page">
+    <div class="page-head"><h1>Written exams</h1>
+      <p>On paper, 120 minutes. Subject 1 is compulsory; from Greedy, Dynamic Programming and Backtracking you solve at most two. 10 points are free. Official marks are out of 10; here they are out of 100. ${OFFLINE ? '' : 'Write your answers, press <b>Submit for grading</b>, and Claude marks every part against the model answer and rubric.'}</p></div>
+    ${OFFLINE ? `<div class="panel warn" style="margin-bottom:20px"><b>Checking yourself.</b> Write your answers and press <b>Finish and mark</b>. Then compare each one with the model answer and rubric and give yourself the points. Everything stays in this browser.</div>` : ''}
+    ${data.grader ? '' : `<div class="panel bad" style="margin-bottom:20px">The <code>claude</code> command was not found on this machine, so answers will be saved but not graded. Install Claude Code, log in, restart the server and press Regrade.</div>`}
+    <h2 class="sec">Past papers and official models <small>translated</small></h2><div class="ex-grid">${past.map(card).join('')}</div>
+    <h2 class="sec">Practice papers <small>new, same shape</small></h2><div class="ex-grid">${practice.map(card).join('')}</div>
+    <h2 class="sec">What each subject asks</h2>
+    <div class="panel table-wrap"><table class="pred"><tr><th>Subject</th><th>The question</th><th>Practise</th></tr>
+      ${KINDSQ.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><a href="index.html${r[2]}">${esc(r[3])}</a></td></tr>`).join('')}</table>
+      <p class="hint" style="margin-top:10px">For subjects 2, 3 and 4 the paper also asks for a short description of the algorithm, why it belongs to that technique, why it is correct and what it costs.</p></div>
+  </div>`;
+}
+
+/* ---------- taking an exam ---------- */
+async function take(id) {
+  let ex;
+  try { ex = await api('exam/' + id); OFFLINE = false; } catch (e) {
+    try { ex = (await bank()).find(x => x.id === id); OFFLINE = true; } catch (e2) { return offline(); }
+    if (!ex) return home();
+  }
+  const key = 'draft.' + id;
+  const draft = store.get(key, null) || { answers: {}, started: Date.now() };
+  store.set(key, draft);
+  const parts = ex.subjects.flatMap(s => s.parts);
+  app.innerHTML = `<div class="page narrow">
+    <a class="back" href="#/">← All exams</a>
+    <div class="page-head"><h1>${esc(ex.title)}</h1>${ex.focus ? `<p>${md(ex.focus)}</p>` : ''}</div>
+    <div class="bar"><span class="clock" id="clock"></span><span class="hint" id="saved">Answers are saved as you type.</span><span class="grow"></span>
+      <button class="btn ghost" id="reset" type="button">Clear answers</button>
+      <button class="btn" id="submit" type="button">${OFFLINE ? 'Finish and mark' : 'Submit for grading'}</button></div>
+    <ul class="rules">
+      <li>You have ${ex.minutes} minutes and no computer in the real exam, so do not run your code first.</li>
+      ${ex.choose ? `<li>${ex.must === 2 ? 'Subjects 1 and 2 are' : 'Subject 1 is'} compulsory. Solve at most ${ex.choose} of the others; if you write more, the best ${ex.choose} count${ex.choose === 1 ? 's' : ''}.</li>` : ''}
+      <li>For subjects 2, 3 and 4 also write a short description, why it is that technique, why it is correct and its complexity.</li>
+      <li>Maximum ${ex.total} points${ex.bonus ? `, ${ex.bonus} of them free` : ''}.</li>
+    </ul>
+    ${ex.subjects.map(s => `<h2 class="subj">${s.n}. ${esc(s.title)} <small>(${s.points} pts)</small></h2>
+      ${s.parts.map(p => `<div class="xq">
+        <div class="qt"><span class="pts">${/[a-z]/.test(p.id) ? `(${p.id.replace(/^\d+/, '')}) ` : ''}${pts(p.points)} pts</span>${md(p.q)}</div>
+        ${p.code ? `<pre>${esc(p.code)}</pre>` : ''}
+        ${p.note ? `<p class="nb"><b>N.B.</b> ${md(p.note)}</p>` : ''}
+        <textarea data-id="${esc(p.id)}" spellcheck="false" aria-label="Answer ${esc(p.id)}">${esc(draft.answers[p.id] || '')}</textarea>
+      </div>`).join('')}`).join('')}
+    <p style="margin-top:28px"><button class="btn big" id="submit2" type="button">${OFFLINE ? 'Finish and mark' : 'Submit for grading'}</button></p>
+  </div>`;
+  const grow = t => { t.style.height = 'auto'; t.style.height = Math.max(88, t.scrollHeight + 2) + 'px'; };
+  app.querySelectorAll('textarea').forEach(t => {
+    grow(t); codeKeys(t);
+    t.addEventListener('input', () => { draft.answers[t.dataset.id] = t.value; store.set(key, draft); grow(t); });
+  });
+  const clock = document.getElementById('clock');
+  const tick = () => {
+    const left = Math.round(ex.minutes * 60 - (Date.now() - draft.started) / 1000), a = Math.abs(left);
+    clock.textContent = (left < 0 ? 'Over by ' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0') + (left < 0 ? '' : ' left');
+    clock.classList.toggle('late', left < 5 * 60);
+  };
+  tick(); timer = setInterval(tick, 1000);
+  document.getElementById('reset').onclick = () => {
+    if (!confirm('Clear all your answers and restart the clock?')) return;
+    store.del(key); route();
+  };
+  const submit = async () => {
+    const empty = parts.filter(p => !(draft.answers[p.id] || '').trim()).length;
+    if (!confirm(empty ? `${empty} of ${parts.length} parts are empty. Finish anyway?` : OFFLINE ? 'Finish and compare with the model answers?' : 'Submit your answers for grading?')) return;
+    if (OFFLINE) {
+      store.set('self.' + id, { answers: draft.answers, scores: {}, elapsed: Math.round((Date.now() - draft.started) / 1000), at: Date.now() });
+      store.del(key);
+      location.hash = '#/self/' + id;
+      return;
+    }
+    try {
+      const r = await api('submit', { exam: id, answers: draft.answers, elapsed: Math.round((Date.now() - draft.started) / 1000) });
+      store.del(key);
+      location.hash = `#/result/${r.exam}/${r.attempt}`;
+    } catch (e) { alert('Could not submit: ' + e.message + '\nYour answers are still saved here.'); }
+  };
+  document.getElementById('submit').onclick = submit;
+  document.getElementById('submit2').onclick = submit;
+}
+
+/* ---------- results ---------- */
+async function result(id, attempt) {
+  let r;
+  try { r = await api(`result/${id}/${attempt}`); } catch (e) { return offline(); }
+  const head = `<a class="back" href="#/">← All exams</a><div class="page-head"><h1>${esc(r.title)}</h1>
+    <p>Submitted ${esc((r.submitted || '').replace('T', ' at '))}${r.elapsed ? `, after ${Math.round(r.elapsed / 60)} min` : ''}.</p></div>`;
+  if (r.status === 'grading') {
+    app.innerHTML = `<div class="page narrow">${head}<div class="panel" style="display:flex;gap:14px;align-items:center">
+      <div class="spin"></div><div><b>Claude is grading your answers…</b><br><span class="hint">Usually 1–3 minutes${r.queue ? `; ${r.queue} other paper(s) ahead in the queue` : ''}. You can leave this page; the result is saved.</span></div></div></div>`;
+    poll = setInterval(async () => {
+      try { const n = await api(`result/${id}/${attempt}`); if (n.status !== 'grading') route(); } catch (e) { /* server restarting */ }
+    }, 3000);
+    return;
+  }
+  if (r.status === 'error') {
+    app.innerHTML = `<div class="page narrow">${head}<div class="panel bad"><b>Grading failed.</b> Your answers are saved.<pre>${esc(r.error)}</pre>
+      <p style="margin-top:10px"><button class="btn" id="rg" type="button">Regrade</button></p></div></div>`;
+    document.getElementById('rg').onclick = async () => { await api('regrade', { exam: id, attempt }); route(); };
+    return;
+  }
+  const ex = await api('exam/' + id);
+  playKeys({ subjects: [{ parts: r.parts }] });
+  const bySub = {};
+  r.parts.forEach(p => { (bySub[p.subject] = bySub[p.subject] || { got: 0, max: 0 }); bySub[p.subject].got += p.score; bySub[p.subject].max += p.points; });
+  const qById = {};
+  ex.subjects.forEach(s => s.parts.forEach(p => { qById[p.id] = p; }));
+  const pct = r.score / r.total;
+  app.innerHTML = `<div class="page narrow xres">${head}
+    <div class="panel">
+      <div class="score-big"><b>${fmt(r.score)}</b><span>/ ${r.total} points · ${Math.round(pct * 100)}%</span></div>
+      <p class="hint" style="margin-top:6px">That is <b>${fmt(Math.round(r.score) / 10)}</b> out of 10${ex.choose ? `: the compulsory part, your best ${ex.choose} of the other subjects and the free points` : ''}.</p>
+      <div class="sbars">${ex.subjects.map(s => { const b = bySub[s.n] || { got: 0, max: s.points }; return `<div class="sbar"><span>${s.n}. ${esc(s.title)}</span><span style="text-align:right">${fmt(b.got)} / ${b.max}</span><div class="meter"><i style="width:${b.max ? b.got / b.max * 100 : 0}%"></i></div></div>`; }).join('')}</div>
+      ${r.overall ? `<p style="margin-top:16px">${md(r.overall)}</p>` : ''}
+      ${r.study && r.study.length ? `<p class="label">Revise</p><ul style="margin:4px 0 0 18px">${r.study.map(s => `<li>${md(s)}</li>`).join('')}</ul>` : ''}
+      <p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/take/${id}">Try this exam again</a><button class="btn ghost" id="rg" type="button">Regrade</button></p>
+    </div>
+    ${ex.subjects.map(s => `<h2 class="subj">${s.n}. ${esc(s.title)} <small>(${fmt((bySub[s.n] || {}).got || 0)} / ${s.points})</small></h2>
+      ${r.parts.filter(p => p.subject === s.n).map(p => { const q = qById[p.id] || {}; return `<div class="xq ${p.verdict}">
+        <div class="qt"><span class="badge ${p.verdict}">${fmt(p.score)} / ${pts(p.points)}</span>${md(q.q || '')}</div>
+        ${q.code ? `<pre>${esc(q.code)}</pre>` : ''}
+        <p class="label">Your answer</p><div class="yours">${esc((r.answers[p.id] || '').trim() || '(empty)')}</div>
+        <p class="fb">${md(p.feedback)}</p>
+        ${p.missing && p.missing.length && p.verdict !== 'full' ? `<ul class="xmiss">${p.missing.map(m => `<li>${md(m)}</li>`).join('')}</ul>` : ''}
+        <details class="model"${p.verdict === 'full' ? '' : ' open'}><summary>Model answer</summary>${model(p)}
+          <ul>${p.rubric.map(x => `<li>${md(x)}</li>`).join('')}</ul></details>
+        ${p.refs && p.refs.length ? `<p class="refs">Read: ${p.refs.map(refLink).join(' · ')}</p>` : ''}
+      </div>`; }).join('')}`).join('')}
+  </div>`;
+  document.getElementById('rg').onclick = async () => { if (confirm('Grade this attempt again?')) { await api('regrade', { exam: id, attempt }); route(); } };
+}
+
+/* ---------- marking yourself (no server) ---------- */
+async function selfCheck(id) {
+  let ex;
+  try { ex = (await bank()).find(x => x.id === id); } catch (e) { return offline(); }
+  const rec = store.get('self.' + id, null);
+  if (!ex || !rec) return home();
+  const total = () => tally(ex, rec.scores);
+  playKeys(ex);
+  const steps = n => { const o = []; for (let v = 0; v <= n + 1e-9; v += 0.5) o.push(v); if (o[o.length - 1] !== n) o.push(n); return o; };
+  app.innerHTML = `<div class="page narrow xres"><a class="back" href="#/">← All exams</a>
+    <div class="page-head"><h1>${esc(ex.title)}</h1><p>Compare each answer with the model answer and rubric, then give yourself the points. Be strict: the rubric lists what earns each point.${rec.elapsed ? ` You took ${Math.round(rec.elapsed / 60)} min.` : ''}</p></div>
+    <div class="panel"><div class="score-big"><b id="selfTotal">${fmt(total())}</b><span>/ ${ex.total} points so far</span></div>
+      
+      <p style="margin-top:12px"><a class="btn" href="#/take/${id}">Try this exam again</a></p></div>
+    ${ex.subjects.map(s => `<h2 class="subj">${s.n}. ${esc(s.title)} <small>(${s.points} pts)</small></h2>
+      ${s.parts.map(p => `<div class="xq">
+        <div class="qt"><span class="pts">${/[a-z]/.test(p.id) ? `(${p.id.replace(/^\d+/, '')}) ` : ''}${pts(p.points)} pts</span>${md(p.q)}</div>
+        ${p.code ? `<pre>${esc(p.code)}</pre>` : ''}
+        <p class="label">Your answer</p><div class="yours">${esc((rec.answers[p.id] || '').trim() || '(empty)')}</div>
+        <details class="model" open><summary>Model answer</summary>${model(p)}
+          <ul>${p.rubric.map(x => `<li>${md(x)}</li>`).join('')}</ul></details>
+        ${p.refs && p.refs.length ? `<p class="refs">Read: ${p.refs.map(refLink).join(' · ')}</p>` : ''}
+        <p class="selfmark">Your points: <select data-id="${esc(p.id)}">${steps(p.points).map(v => `<option value="${v}"${rec.scores[p.id] === v ? ' selected' : ''}>${fmt(v)}</option>`).join('')}</select> / ${pts(p.points)}</p>
+      </div>`).join('')}`).join('')}
+  </div>`;
+  app.querySelectorAll('select[data-id]').forEach(sel => sel.addEventListener('change', () => {
+    rec.scores[sel.dataset.id] = +sel.value; store.set('self.' + id, rec);
+    document.getElementById('selfTotal').textContent = fmt(total());
+  }));
+}
+
+route();
+</script>
+</body>
+</html>

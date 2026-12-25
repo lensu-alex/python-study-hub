@@ -1,0 +1,300 @@
+{
+ "id": "practice-02",
+ "title": "Practice paper 2",
+ "kind": "practice",
+ "focus": "Practice paper in the style of the real written exam: an ordinary parameter followed by *args, a recurrence with three calls, sharing kayaks, night shifts, subsets with a given sum. Subject 1 is compulsory. Of Subjects 2, 3 and 4 solve at most two, of your choice. Explain every solution: short description, why it is that technique, correctness, complexity.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 2,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Write a function `remainders` that receives a non-zero natural number k and then a variable number of natural numbers, and returns a dictionary of pairs {remainder: list of numbers}. The key is the remainder of the division by k, and the list contains the numbers received that have this remainder, without duplicates, sorted in increasing order. Only the remainders that appear are keys.\nFor example, the call `remainders(5, 12, 7, 30, 2, 41, 7)` returns `{2: [2, 7, 12], 0: [30], 1: [41]}`.",
+     "answer": "The first parameter is an ordinary one, and `*numbers` collects all the others in a tuple. For each number x the key is x % k. We append x to the list of its key if it is not there already, and create the list when the key is new. At the end the lists are sorted.",
+     "sol": "def remainders(k, *numbers):\n    result = {}      # remainder: list of numbers\n    for x in numbers:\n        r = x % k\n        if r not in result:\n            result[r] = []\n        if x not in result[r]:\n            result[r].append(x)\n    for r in result:\n        result[r].sort()\n    return result\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "remainders(5, 12, 7, 30, 2, 41, 7)",
+       "value": "{2: [2, 7, 12], 0: [30], 1: [41]}"
+      },
+      {
+       "name": "k = 1",
+       "call": "remainders(1, 9, 3, 9)",
+       "value": "{0: [3, 9]}"
+      },
+      {
+       "name": "only k",
+       "call": "remainders(4)",
+       "value": "{}"
+      }
+     ],
+     "rubric": [
+      "4p: header with an ordinary parameter followed by `*args`",
+      "5p: the numbers grouped by the remainder x % k",
+      "3p: no duplicates",
+      "3p: lists sorted increasingly and the dictionary returned"
+     ],
+     "refs": [
+      "c7 p4",
+      "c6 p14",
+      "c7 p14"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "The matrix `m` is stored as a list of lists with the same length. Replace the dots in `sums = [...]` with a list comprehension so that the list contains the sum of the elements of each column of m. For example, for `m = [[1, 2, 3], [4, 5, 6]]` the list `sums` is `[5, 7, 9]`.",
+     "answer": "`sums = [sum([line[j] for line in m]) for j in range(len(m[0]))]`\nThe outer loop goes through the column indices. For each j, the inner list takes the element with index j from every row, and `sum` adds them.",
+     "sol": "m = [[1, 2, 3], [4, 5, 6]]\nsums = [sum([line[j] for line in m]) for j in range(len(m[0]))]\nprint(sums)\n",
+     "tests": [
+      {
+       "name": "the list",
+       "call": "sums",
+       "value": "[5, 7, 9]"
+      },
+      {
+       "name": "printed",
+       "stdin": "",
+       "stdout": "[5, 7, 9]"
+      }
+     ],
+     "rubric": [
+      "2p: the outer loop goes over the columns, from 0 to len(m[0]) - 1",
+      "3p: the sum of the elements of column j"
+     ],
+     "refs": [
+      "c5 p1",
+      "c5 p11"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Consider the recursive function below. Determine its complexity when it is called for a list L of n integers: `f(L)`.",
+     "code": "def f(lst):\n    if len(lst) <= 1:\n        return sum(lst)\n    k = len(lst) // 2\n    a = lst[:k]\n    b = lst[k:]\n    return f(a) + f(b) + f(a)",
+     "answer": "The two slices copy the whole list: Θ(n). Then there are three recursive calls (f(a) is computed twice), each on a list of about n/2 elements.\nT(n) = 3T(n/2) + Θ(n), T(1) = O(1).\nMaster Theorem: a = 3, b = 2, k = 1, p = 0. Since a = 3 > b^k = 2, T(n) = Θ(n^(log2 3)), which is about n^1.58.\nThe complexity is O(n^(log2 3)). If the value of f(a) were kept in a variable, there would be only two calls and the complexity would drop to O(n log n). So the same call written twice is not free.",
+     "rubric": [
+      "4p: the recurrence T(n) = 3T(n/2) + O(n): three calls, and slices that copy",
+      "3p: the constants a, b, k, p are identified, or the recursion is expanded level by level",
+      "3p: the conclusion O(n^(log2 3))"
+     ],
+     "refs": [
+      "cx p6",
+      "c5 p2",
+      "c7 p19"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n log n).\nA group of n tourists wants to go down a river in kayaks. A kayak can carry at most two people, and their total weight must be at most G kilograms. Write a Python program that reads from the keyboard n and G (on one line) and the weights of the tourists (natural numbers, on one line, none larger than G), and prints the minimum number of kayaks needed and then, for each kayak, a line with the indices of the tourists in it (tourists are numbered from 1). The solution is not unique.",
+     "code": "Input:\n5 120\n70 50 80 50 60\n\nOutput:\n3\n3\n1 4\n5 2",
+     "answer": "Description. Sort the tourists by weight and use two indices: one at the lightest tourist left, the other at the heaviest one. If the two fit together, they take a kayak. If not, the heaviest goes alone. Repeat until everybody has a place.\n\nWhy Greedy. At each step the heaviest remaining tourist gets a kayak, together with the lightest one if possible, and the decision is never changed.\n\nCorrectness. Let h be the heaviest and l the lightest tourist left.\n- If h + l > G, then h cannot travel with anybody, because everyone else is at least as heavy as l. So h must be alone in any solution.\n- If h + l ≤ G, take an optimal solution. If h and l are together, it matches our choice. If at most one of them has a partner, we can put h and l together and the partner alone, without using more kayaks. If h travels with x and l with y, change to (h, l) and (x, y): x + y ≤ x + h ≤ G, because y ≤ h. The number of kayaks is the same.\nSo an optimal solution with our choice always exists, and we continue in the same way with the others.\n\nComplexity. Sorting costs O(n log n). Each step moves at least one index, so the walk costs O(n). In total O(n log n).",
+     "sol": "n, G = [int(v) for v in input().split()]\nw = [int(v) for v in input().split()]\norder = sorted(range(n), key=lambda i: w[i])    # tourists, from the lightest to the heaviest\n\nkayaks = []            # lists with one or two indices\nleft = 0               # position of the lightest tourist left\nright = n - 1          # position of the heaviest tourist left\nwhile left <= right:\n    light, heavy = order[left], order[right]\n    if left < right and w[light] + w[heavy] <= G:\n        kayaks.append([heavy + 1, light + 1])\n        left += 1\n    else:\n        kayaks.append([heavy + 1])\n    right -= 1\n\nprint(len(kayaks))\nfor k in kayaks:\n    print(*k)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "5 120\n70 50 80 50 60\n",
+       "check": "w = [70, 50, 80, 50, 60]\nassert lines[0] == '3', 'the minimum is 3 kayaks'\nassert len(lines) == 1 + 3, 'one line for every kayak'\nused = []\nfor l in lines[1:]:\n    r = [int(v) for v in l.split()]\n    assert 1 <= len(r) <= 2 and sum(w[i - 1] for i in r) <= 120, 'a kayak is overloaded'\n    used += r\nassert sorted(used) == list(range(1, len(w) + 1)), 'every tourist travels exactly once'"
+      },
+      {
+       "name": "one tourist",
+       "stdin": "1 100\n90\n",
+       "check": "w = [90]\nassert lines[0] == '1', 'the minimum is 1 kayaks'\nassert len(lines) == 1 + 1, 'one line for every kayak'\nused = []\nfor l in lines[1:]:\n    r = [int(v) for v in l.split()]\n    assert 1 <= len(r) <= 2 and sum(w[i - 1] for i in r) <= 100, 'a kayak is overloaded'\n    used += r\nassert sorted(used) == list(range(1, len(w) + 1)), 'every tourist travels exactly once'"
+      },
+      {
+       "name": "nobody can share",
+       "stdin": "3 100\n60 70 80\n",
+       "check": "w = [60, 70, 80]\nassert lines[0] == '3', 'the minimum is 3 kayaks'\nassert len(lines) == 1 + 3, 'one line for every kayak'\nused = []\nfor l in lines[1:]:\n    r = [int(v) for v in l.split()]\n    assert 1 <= len(r) <= 2 and sum(w[i - 1] for i in r) <= 100, 'a kayak is overloaded'\n    used += r\nassert sorted(used) == list(range(1, len(w) + 1)), 'every tourist travels exactly once'"
+      },
+      {
+       "name": "everybody shares",
+       "stdin": "4 100\n40 60 50 50\n",
+       "check": "w = [40, 60, 50, 50]\nassert lines[0] == '2', 'the minimum is 2 kayaks'\nassert len(lines) == 1 + 2, 'one line for every kayak'\nused = []\nfor l in lines[1:]:\n    r = [int(v) for v in l.split()]\n    assert 1 <= len(r) <= 2 and sum(w[i - 1] for i in r) <= 100, 'a kayak is overloaded'\n    used += r\nassert sorted(used) == list(range(1, len(w) + 1)), 'every tourist travels exactly once'"
+      },
+      {
+       "name": "three light tourists",
+       "stdin": "3 100\n10 10 10\n",
+       "check": "w = [10, 10, 10]\nassert lines[0] == '2', 'the minimum is 2 kayaks'\nassert len(lines) == 1 + 2, 'one line for every kayak'\nused = []\nfor l in lines[1:]:\n    r = [int(v) for v in l.split()]\n    assert 1 <= len(r) <= 2 and sum(w[i - 1] for i in r) <= 100, 'a kayak is overloaded'\n    used += r\nassert sorted(used) == list(range(1, len(w) + 1)), 'every tourist travels exactly once'"
+      }
+     ],
+     "rubric": [
+      "4p: short description of the algorithm and why it is Greedy",
+      "4p: argument that the choice is correct",
+      "2p: complexity stated and justified",
+      "4p: reading the data and keeping the indices of the tourists",
+      "6p: sorting by weight",
+      "7p: the two-index walk: heaviest with lightest, or heaviest alone, including the case of one last tourist",
+      "3p: printing the number of kayaks and the people in each"
+     ],
+     "refs": [
+      "c8 p9",
+      "s5 p7",
+      "c7 p15"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n).\nRadu can work night shifts for the next n days. For day i he would be paid p_i lei (non-zero natural numbers). After a night shift he must rest the next day, so he cannot work on two consecutive days. Write a Python program that reads from the keyboard the number n ≥ 1 and the n payments (on one line), and prints the maximum amount he can earn and, on the next line, the days on which he must work, in increasing order. The solution is not unique.",
+     "code": "Input:\n5\n5 1 1 5 3\n\nOutput:\n10\n1 4",
+     "answer": "Description. Let best[i] be the maximum amount Radu can earn in the first i days.\nbest[0] = 0, best[1] = p_1\nbest[i] = max(best[i-1], best[i-2] + p_i) for i ≥ 2: either he rests on day i, or he works on day i and then he did not work on day i - 1.\nThe answer is best[n]. To find the days, go back from i = n: if best[i] = best[i-1], he can rest on day i and we go to i - 1; otherwise he works on day i and we go to i - 2.\n\nWhy Dynamic Programming. The problem for i days is solved from the same problem for i - 1 and i - 2 days, and these results are used several times, so they are stored.\n\nCorrectness. For day i there are only two possibilities. If he rests, the best he can do is best[i-1]. If he works, day i - 1 is free, and the first i - 2 days must be planned optimally, otherwise a better plan for them would increase the total. The maximum of the two cases is the optimum.\nA Greedy choice such as \"the best paid day first\" is wrong: for 9, 10, 9 it gives 10, but days 1 and 3 give 18. Choosing only between the odd and the even days is also wrong: for 5, 1, 1, 5 the best is days 1 and 4.\n\nComplexity. One O(1) step for each day, and at most n steps to rebuild the solution: O(n) time and memory.",
+     "sol": "n = int(input())\np = [0] + [int(v) for v in input().split()]   # p[i] = payment for day i\n\nbest = [0] * (n + 1)        # best[i] = most money from the first i days\nbest[1] = p[1]\nfor i in range(2, n + 1):\n    best[i] = max(best[i - 1], best[i - 2] + p[i])\n\ndays = []                   # days of work, from the last to the first\ni = n\nwhile i > 0:\n    if best[i] == best[i - 1]:\n        i -= 1              # rest on day i\n    else:\n        days.append(i)\n        i -= 2              # work on day i, rest on day i - 1\ndays.reverse()\n\nprint(best[n])\nprint(*days)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "5\n5 1 1 5 3\n",
+       "check": "p = [5, 1, 1, 5, 3]\nassert lines[0] == '10', 'the maximum is 10'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= d <= len(p) for d in r) and all(b - a >= 2 for a, b in zip(r, r[1:])), 'days in increasing order, never two in a row'\nassert sum(p[d - 1] for d in r) == 10, 'the days do not give the printed amount'"
+      },
+      {
+       "name": "one day",
+       "stdin": "1\n7\n",
+       "check": "p = [7]\nassert lines[0] == '7', 'the maximum is 7'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= d <= len(p) for d in r) and all(b - a >= 2 for a, b in zip(r, r[1:])), 'days in increasing order, never two in a row'\nassert sum(p[d - 1] for d in r) == 7, 'the days do not give the printed amount'"
+      },
+      {
+       "name": "the best paid day is a trap",
+       "stdin": "3\n9 10 9\n",
+       "check": "p = [9, 10, 9]\nassert lines[0] == '18', 'the maximum is 18'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= d <= len(p) for d in r) and all(b - a >= 2 for a, b in zip(r, r[1:])), 'days in increasing order, never two in a row'\nassert sum(p[d - 1] for d in r) == 18, 'the days do not give the printed amount'"
+      },
+      {
+       "name": "two days",
+       "stdin": "2\n3 8\n",
+       "check": "p = [3, 8]\nassert lines[0] == '8', 'the maximum is 8'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= d <= len(p) for d in r) and all(b - a >= 2 for a, b in zip(r, r[1:])), 'days in increasing order, never two in a row'\nassert sum(p[d - 1] for d in r) == 8, 'the days do not give the printed amount'"
+      },
+      {
+       "name": "equal payments",
+       "stdin": "4\n4 4 4 4\n",
+       "check": "p = [4, 4, 4, 4]\nassert lines[0] == '8', 'the maximum is 8'\nr = [int(v) for v in lines[1].split()]\nassert all(1 <= d <= len(p) for d in r) and all(b - a >= 2 for a, b in zip(r, r[1:])), 'days in increasing order, never two in a row'\nassert sum(p[d - 1] for d in r) == 8, 'the days do not give the printed amount'"
+      }
+     ],
+     "rubric": [
+      "3p: what the table means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "3p: reading n and the payments",
+      "8p: computing best, with the first days treated correctly",
+      "6p: rebuilding the days on which he works",
+      "3p: printing the amount and the days in increasing order"
+     ],
+     "refs": [
+      "c8 p6",
+      "c5 p8"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4a",
+     "points": 25,
+     "q": "Irina has n books with different numbers of pages. She wants to choose some of them for the holiday so that the total number of pages is exactly S. Write a Python program that reads from the keyboard the non-zero natural numbers S and n (on one line) and the n numbers of pages (different non-zero natural numbers, on one line), and prints all the ways in which she can choose the books, one per line, as a sum of the numbers of pages in the order in which the books were given. Two choices with the same books are the same. If there is no way, the program prints \"Impossible\".",
+     "code": "Input:\n300 5\n100 250 50 200 150\n\nOutput:\n100 + 200\n250 + 50\n100 + 50 + 150",
+     "answer": "Description. The list x keeps the indices of the chosen books, in increasing order. The next book is chosen only among those after the last one (from index start on). A book is accepted if the total does not pass S. If the total is exactly S, we print the solution; if it is smaller, we go on with the books that follow. `x.pop()` takes the book out before the next one is tried.\n\nWhy backtracking. All the solutions are required, they are subsets built step by step, and a partial choice with too many pages is abandoned at once.\n\nCorrectness. Every subset has one single increasing order of its indices, so it is generated exactly once and no choice is repeated in another order. The numbers of pages are positive: if the total passes S, more books cannot bring it back, and if it is equal to S, adding a book would spoil it. So the cut branches contain no other solutions.\n\nComplexity. Exponential: there are 2^n subsets in the worst case. The condition on the total cuts the useless ones early.",
+     "sol": "S, n = [int(v) for v in input().split()]\npages = [int(v) for v in input().split()]\nx = []             # indices of the chosen books, in increasing order\nfound = False      # becomes True at the first solution\n\ndef back(start, total):\n    # start = first book that can still be chosen, total = pages chosen so far\n    global found\n    for i in range(start, n):\n        if total + pages[i] <= S:\n            x.append(i)\n            if total + pages[i] == S:\n                found = True\n                print(*[pages[j] for j in x], sep=\" + \")\n            else:\n                back(i + 1, total + pages[i])\n            x.pop()\n\nback(0, 0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "300 5\n100 250 50 200 150\n",
+       "stdout": "100 + 200\n250 + 50\n100 + 50 + 150",
+       "anyOrder": true
+      },
+      {
+       "name": "impossible",
+       "stdin": "10 3\n3 4 5\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "all the books",
+       "stdin": "12 3\n3 4 5\n",
+       "stdout": "3 + 4 + 5"
+      },
+      {
+       "name": "one book",
+       "stdin": "7 1\n7\n",
+       "stdout": "7"
+      },
+      {
+       "name": "eight books",
+       "stdin": "20 8\n1 2 3 4 5 6 7 8\n",
+       "stdout": "5 + 7 + 8\n1 + 4 + 7 + 8\n1 + 5 + 6 + 8\n2 + 3 + 7 + 8\n2 + 4 + 6 + 8\n2 + 5 + 6 + 7\n3 + 4 + 5 + 8\n3 + 4 + 6 + 7\n1 + 2 + 3 + 6 + 8\n1 + 2 + 4 + 5 + 8\n1 + 2 + 4 + 6 + 7\n1 + 3 + 4 + 5 + 7\n2 + 3 + 4 + 5 + 6",
+       "anyOrder": true
+      }
+     ],
+     "rubric": [
+      "4p: meaning of x[k], the values it can take, and why this is backtracking",
+      "4p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading S, n and the numbers of pages",
+      "6p: the recursive function with the loop from start to n - 1, adding and removing a book",
+      "5p: increasing indices (no repeated choices) and the total checked before going further",
+      "3p: printing the sum in the required form and the message \"Impossible\""
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c5 p5"
+     ]
+    },
+    {
+     "id": "4b",
+     "points": 5,
+     "q": "Change a single instruction of the program so that it prints only the choices made of exactly two books.",
+     "code": "For the example above:\n100 + 200\n250 + 50",
+     "answer": "Only the test for a complete solution changes: `if total + pages[i] == S:` becomes `if total + pages[i] == S and len(x) == 2:`.\nWhen the test fails for a sum equal to S, the program calls back with the total S. That call accepts no other book, because all the numbers are positive, so nothing wrong is printed.\nIn the example two solutions remain: 100 + 200 and 250 + 50.",
+     "sol": "S, n = [int(v) for v in input().split()]\npages = [int(v) for v in input().split()]\nx = []             # indices of the chosen books, in increasing order\nfound = False      # becomes True at the first solution\n\ndef back(start, total):\n    # start = first book that can still be chosen, total = pages chosen so far\n    global found\n    for i in range(start, n):\n        if total + pages[i] <= S:\n            x.append(i)\n            if total + pages[i] == S and len(x) == 2:\n                found = True\n                print(*[pages[j] for j in x], sep=\" + \")\n            else:\n                back(i + 1, total + pages[i])\n            x.pop()\n\nback(0, 0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "300 5\n100 250 50 200 150\n",
+       "stdout": "100 + 200\n250 + 50",
+       "anyOrder": true
+      },
+      {
+       "name": "only three books work",
+       "stdin": "12 3\n3 4 5\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "eight books",
+       "stdin": "9 8\n1 2 3 4 5 6 7 8\n",
+       "stdout": "1 + 8\n2 + 7\n3 + 6\n4 + 5",
+       "anyOrder": true
+      }
+     ],
+     "rubric": [
+      "3p: the right instruction is found and changed (only one)",
+      "2p: the new condition is correct and explained"
+     ],
+     "refs": [
+      "c5 p4"
+     ]
+    }
+   ]
+  }
+ ]
+}

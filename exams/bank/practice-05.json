@@ -1,0 +1,304 @@
+{
+ "id": "practice-05",
+ "title": "Practice paper 5",
+ "kind": "practice",
+ "focus": "Practice paper in the style of the real written exam: sorting by two criteria, the Master Theorem with a logarithm, giving out skis, photos on a trail, planting flower beds. Subject 1 is compulsory. Of Subjects 2, 3 and 4 solve at most two, of your choice. Explain every solution: short description, why it is that technique, correctness, complexity.",
+ "minutes": 120,
+ "total": 100,
+ "bonus": 10,
+ "choose": 2,
+ "subjects": [
+  {
+   "n": 1,
+   "title": "Python",
+   "points": 30,
+   "parts": [
+    {
+     "id": "1a",
+     "points": 15,
+     "q": "Write a function `by_vowels` that receives a variable number of words made of lowercase letters and returns a dictionary of pairs {number of vowels: list of words}. The key is the number of vowels of a word (with repetitions). The list contains the words received that have this number of vowels, without duplicates, sorted decreasingly by length and, for equal lengths, alphabetically.\nFor example, the call `by_vowels(\"car\", \"exam\", \"tree\", \"bus\", \"strong\", \"code\", \"car\")` returns `{1: [\"strong\", \"bus\", \"car\"], 2: [\"code\", \"exam\", \"tree\"]}`.",
+     "answer": "For each word we count the vowels, and this number is the key. We append the word to the list of the key if it is not there yet. Each list is sorted with the key `(-len(w), w)`: tuples are compared element by element, so the longer words come first (the minus sign reverses the order), and words of equal length are compared alphabetically.\n`reverse=True` would not work, because it would reverse the alphabetical order too.",
+     "sol": "def by_vowels(*words):\n    result = {}      # number of vowels: list of words\n    for word in words:\n        k = len([c for c in word if c in \"aeiou\"])\n        if k not in result:\n            result[k] = []\n        if word not in result[k]:\n            result[k].append(word)\n    for k in result:\n        result[k].sort(key=lambda w: (-len(w), w))\n    return result\n",
+     "tests": [
+      {
+       "name": "example",
+       "call": "by_vowels(\"car\", \"exam\", \"tree\", \"bus\", \"strong\", \"code\", \"car\")",
+       "value": "{1: [\"strong\", \"bus\", \"car\"], 2: [\"code\", \"exam\", \"tree\"]}"
+      },
+      {
+       "name": "no vowels",
+       "call": "by_vowels(\"rhythm\", \"x\", \"b\")",
+       "value": "{0: [\"rhythm\", \"b\", \"x\"]}"
+      },
+      {
+       "name": "no words",
+       "call": "by_vowels()",
+       "value": "{}"
+      }
+     ],
+     "rubric": [
+      "3p: header with `*args` and a loop over the words",
+      "3p: the number of vowels",
+      "4p: the words grouped in a dictionary, without duplicates",
+      "5p: sorting by two criteria, one decreasing and one increasing, and the dictionary returned"
+     ],
+     "refs": [
+      "c7 p3",
+      "c7 p16",
+      "c6 p14"
+     ]
+    },
+    {
+     "id": "1b",
+     "points": 5,
+     "q": "Replace the dots in `L = [...]` with a list comprehension so that the list contains the natural numbers from 1 to 50 that have exactly 4 divisors (1 and the number itself are counted). For example, 6 is in the list, because its divisors are 1, 2, 3 and 6.",
+     "answer": "`L = [x for x in range(1, 51) if len([d for d in range(1, x + 1) if x % d == 0]) == 4]`\nThe inner list contains the divisors of x and its length is their number. `range(1, x + 1)` includes x itself. Another variant counts with a sum: `sum(x % d == 0 for d in range(1, x + 1)) == 4`.",
+     "sol": "L = [x for x in range(1, 51) if len([d for d in range(1, x + 1) if x % d == 0]) == 4]\nprint(L)\n",
+     "tests": [
+      {
+       "name": "the list",
+       "call": "L",
+       "value": "[6, 8, 10, 14, 15, 21, 22, 26, 27, 33, 34, 35, 38, 39, 46]"
+      },
+      {
+       "name": "printed",
+       "stdin": "",
+       "stdout": "[6, 8, 10, 14, 15, 21, 22, 26, 27, 33, 34, 35, 38, 39, 46]"
+      }
+     ],
+     "rubric": [
+      "2p: correct shape and the range from 1 to 50",
+      "3p: the number of divisors, with x itself included"
+     ],
+     "refs": [
+      "c5 p1",
+      "c2 p3"
+     ]
+    },
+    {
+     "id": "1c",
+     "points": 10,
+     "q": "Consider the recursive function below. Determine its maximum complexity when it is called for a list L of n integers: `f(L)`.",
+     "code": "def f(lst):\n    if len(lst) <= 1:\n        return 0\n    aux = sorted(lst)\n    k = len(lst) // 2\n    return aux[k] + f(lst[:k]) + f(lst[k:])",
+     "answer": "`sorted` costs O(n log n) in the worst case. The two slices cost O(n), which is less. Then there are two recursive calls on lists of about n/2 elements (parts of the original list, which is not sorted).\nT(n) = 2T(n/2) + Θ(n log n), T(1) = O(1).\nMaster Theorem: a = 2, b = 2, and n log n = n^k · log^p n with k = 1 and p = 1. Since a = b^k = 2 and p > -1, T(n) = Θ(n^(log2 2) · log^(p+1) n) = Θ(n log² n).\nDirectly: there are log2(n) levels, and each costs at most n log n.\nThe complexity is O(n log² n).",
+     "rubric": [
+      "4p: the recurrence T(n) = 2T(n/2) + O(n log n), with the cost of `sorted` and of the slices",
+      "3p: the constants a, b, k, p are identified, or the recursion is expanded level by level",
+      "3p: the conclusion O(n log² n)"
+     ],
+     "refs": [
+      "cx p6",
+      "c6 p19",
+      "c5 p2"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Greedy",
+   "points": 30,
+   "parts": [
+    {
+     "id": "2",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n log n).\nA ski school has n children and n pairs of skis. The height of child i is h_i and the length of the pair of skis j is s_j (natural numbers, in centimetres). Every child gets one pair of skis. The skis suit a child best when their length is close to his height, so the school wants the sum of the absolute differences between the height of each child and the length of his skis to be minimum. Write a Python program that reads from the keyboard the number n ≥ 1, the n heights (on one line) and the n lengths (on one line), and prints the minimum sum and, on the next line, the index of the pair of skis given to each child, in the order of the children (everything is numbered from 1). The solution is not unique.",
+     "code": "Input:\n3\n140 120 160\n150 155 125\n\nOutput:\n20\n1 3 2",
+     "answer": "Description. Sort the children by height and the skis by length. The shortest child gets the shortest skis, the second one the second pair, and so on.\n\nWhy Greedy. At each step the shortest child left gets the shortest skis left, and the choice is never changed.\n\nCorrectness. Suppose that in a solution two children with heights a ≤ b have skis with lengths y and x, where x ≤ y, so in reverse order. We show that |a - x| + |b - y| ≤ |a - y| + |b - x|, so swapping the skis does not make the sum larger. If the intervals [a, b] and [x, y] are separate, both sums are equal. If they overlap, the crossed pairing goes over the common part of the two intervals twice, and the ordered pairing does not go over it at all. So by swapping we get from any optimal solution to the sorted one without increasing the sum, and the sorted one is optimal.\nThe rule \"each child in turn takes the closest skis left\" is wrong. For heights 10, 12 and skis 11, 0 (cm, only for the idea) it could give 11 to the first child and 0 to the second, with the sum 1 + 12 = 13, while the sorted order gives 10 + 1 = 11.\n\nComplexity. Two sorts, O(n log n), and one pass, O(n). In total O(n log n).",
+     "sol": "n = int(input())\nh = [int(v) for v in input().split()]\ns = [int(v) for v in input().split()]\nchildren = sorted(range(n), key=lambda i: h[i])    # children, from the shortest\nskis = sorted(range(n), key=lambda j: s[j])        # skis, from the shortest\n\ngiven = [0] * n        # given[i] = index of the skis of child i, from 1\ntotal = 0              # the sum of the differences\nfor k in range(n):\n    i, j = children[k], skis[k]\n    given[i] = j + 1\n    total += abs(h[i] - s[j])\n\nprint(total)\nprint(*given)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "3\n140 120 160\n150 155 125\n",
+       "check": "h, s = [140, 120, 160], [150, 155, 125]\nassert lines[0] == '20', 'the minimum is 20'\nr = [int(v) for v in lines[1].split()]\nassert sorted(r) == list(range(1, len(h) + 1)), 'every pair of skis is given once'\nassert sum(abs(h[i] - s[r[i] - 1]) for i in range(len(h))) == 20, 'this distribution does not give the printed sum'"
+      },
+      {
+       "name": "one child",
+       "stdin": "1\n100\n130\n",
+       "check": "h, s = [100], [130]\nassert lines[0] == '30', 'the minimum is 30'\nr = [int(v) for v in lines[1].split()]\nassert sorted(r) == list(range(1, len(h) + 1)), 'every pair of skis is given once'\nassert sum(abs(h[i] - s[r[i] - 1]) for i in range(len(h))) == 30, 'this distribution does not give the printed sum'"
+      },
+      {
+       "name": "equal heights",
+       "stdin": "2\n100 100\n90 110\n",
+       "check": "h, s = [100, 100], [90, 110]\nassert lines[0] == '20', 'the minimum is 20'\nr = [int(v) for v in lines[1].split()]\nassert sorted(r) == list(range(1, len(h) + 1)), 'every pair of skis is given once'\nassert sum(abs(h[i] - s[r[i] - 1]) for i in range(len(h))) == 20, 'this distribution does not give the printed sum'"
+      },
+      {
+       "name": "the closest skis are a trap",
+       "stdin": "2\n110 112\n111 100\n",
+       "check": "h, s = [110, 112], [111, 100]\nassert lines[0] == '11', 'the minimum is 11'\nr = [int(v) for v in lines[1].split()]\nassert sorted(r) == list(range(1, len(h) + 1)), 'every pair of skis is given once'\nassert sum(abs(h[i] - s[r[i] - 1]) for i in range(len(h))) == 11, 'this distribution does not give the printed sum'"
+      },
+      {
+       "name": "perfect match",
+       "stdin": "3\n3 1 2\n1 2 3\n",
+       "check": "h, s = [3, 1, 2], [1, 2, 3]\nassert lines[0] == '0', 'the minimum is 0'\nr = [int(v) for v in lines[1].split()]\nassert sorted(r) == list(range(1, len(h) + 1)), 'every pair of skis is given once'\nassert sum(abs(h[i] - s[r[i] - 1]) for i in range(len(h))) == 0, 'this distribution does not give the printed sum'"
+      }
+     ],
+     "rubric": [
+      "4p: short description of the algorithm and why it is Greedy",
+      "4p: argument that the choice is correct",
+      "2p: complexity stated and justified",
+      "4p: reading the data and keeping the original indices",
+      "6p: sorting the children and the skis",
+      "7p: matching the lists position by position and computing the sum",
+      "3p: printing the sum and the skis in the order of the children"
+     ],
+     "refs": [
+      "c7 p15",
+      "s5 p7",
+      "s6 p1"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Dynamic Programming",
+   "points": 30,
+   "parts": [
+    {
+     "id": "3",
+     "points": 30,
+     "q": "Maximum complexity of the solution: O(n²).\nOn a mountain trail there are n viewpoints, numbered from 1 to n in the order in which they are met. Viewpoint i is at altitude h_i and has a beauty score v_i (non-zero natural numbers). Dana walks the trail once, from the first viewpoint to the last, and takes photos at some of them. She wants each photo to be taken from a strictly higher altitude than the previous one, and the sum of the beauty scores to be maximum. Write a Python program that reads from the keyboard the number n ≥ 1, the n altitudes (on one line) and the n scores (on one line), and prints the maximum sum and, on the next line, the numbers of the viewpoints where she takes photos, in order. The solution is not unique.",
+     "code": "Input:\n6\n800 950 700 900 1200 1000\n5 2 4 6 3 7\n\nOutput:\n18\n1 4 6",
+     "answer": "Description. It is an increasing subsequence problem in which we maximise a sum, not a length. Let best[i] be the maximum sum of the scores when the last photo is taken at viewpoint i.\nbest[i] = v_i + max(best[j]) over all j < i with h_j < h_i; if there is no such j, best[i] = v_i.\nprev[i] keeps the j that gave the maximum. The answer is the largest best[i], and the viewpoints are rebuilt backwards through prev.\n\nWhy Dynamic Programming. The best choice that ends in i extends the best choice that ends in an earlier j. The same best[j] is used by many positions i, so it is stored.\n\nCorrectness. In an optimal choice that ends in i, let j be the viewpoint of the photo before the last. The part up to j must have the maximum sum best[j], otherwise we could replace it, and the condition h_j < h_i would still hold. We try all the possible j, and also the case when i is the first photo.\nThe longest increasing subsequence is not always the best: for altitudes 1, 2, 3, 1 and scores 1, 1, 1, 9, a single photo at the last viewpoint is worth more than three photos.\n\nComplexity. For each i we look at all j < i: O(n²) time and O(n) memory.",
+     "sol": "n = int(input())\nh = [int(x) for x in input().split()]     # altitudes\nv = [int(x) for x in input().split()]     # beauty scores\n\nbest = v.copy()       # best[i] = maximum sum when the last photo is at i\nprev = [-1] * n       # prev[i] = the viewpoint of the photo before i\nfor i in range(n):\n    for j in range(i):\n        if h[j] < h[i] and best[j] + v[i] > best[i]:\n            best[i] = best[j] + v[i]\n            prev[i] = j\n\npoints = max(best)\nphotos = []\ni = best.index(points)\nwhile i != -1:\n    photos.append(i + 1)\n    i = prev[i]\nphotos.reverse()\n\nprint(points)\nprint(*photos)\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "6\n800 950 700 900 1200 1000\n5 2 4 6 3 7\n",
+       "check": "h, v = [800, 950, 700, 900, 1200, 1000], [5, 2, 4, 6, 3, 7]\nassert lines[0] == '18', 'the maximum is 18'\nr = [int(x) for x in lines[1].split()]\nassert all(1 <= i <= len(h) for i in r) and all(a < b and h[a - 1] < h[b - 1] for a, b in zip(r, r[1:])), 'the stops must be in the order of the trail and each higher than the one before'\nassert sum(v[i - 1] for i in r) == 18, 'the stops do not give the printed number of points'"
+      },
+      {
+       "name": "one viewpoint",
+       "stdin": "1\n10\n4\n",
+       "check": "h, v = [10], [4]\nassert lines[0] == '4', 'the maximum is 4'\nr = [int(x) for x in lines[1].split()]\nassert all(1 <= i <= len(h) for i in r) and all(a < b and h[a - 1] < h[b - 1] for a, b in zip(r, r[1:])), 'the stops must be in the order of the trail and each higher than the one before'\nassert sum(v[i - 1] for i in r) == 4, 'the stops do not give the printed number of points'"
+      },
+      {
+       "name": "the longest is not the best",
+       "stdin": "4\n1 2 3 1\n1 1 1 9\n",
+       "check": "h, v = [1, 2, 3, 1], [1, 1, 1, 9]\nassert lines[0] == '9', 'the maximum is 9'\nr = [int(x) for x in lines[1].split()]\nassert all(1 <= i <= len(h) for i in r) and all(a < b and h[a - 1] < h[b - 1] for a, b in zip(r, r[1:])), 'the stops must be in the order of the trail and each higher than the one before'\nassert sum(v[i - 1] for i in r) == 9, 'the stops do not give the printed number of points'"
+      },
+      {
+       "name": "equal altitudes",
+       "stdin": "3\n5 5 5\n2 8 3\n",
+       "check": "h, v = [5, 5, 5], [2, 8, 3]\nassert lines[0] == '8', 'the maximum is 8'\nr = [int(x) for x in lines[1].split()]\nassert all(1 <= i <= len(h) for i in r) and all(a < b and h[a - 1] < h[b - 1] for a, b in zip(r, r[1:])), 'the stops must be in the order of the trail and each higher than the one before'\nassert sum(v[i - 1] for i in r) == 8, 'the stops do not give the printed number of points'"
+      },
+      {
+       "name": "always up",
+       "stdin": "3\n1 2 3\n4 5 6\n",
+       "check": "h, v = [1, 2, 3], [4, 5, 6]\nassert lines[0] == '15', 'the maximum is 15'\nr = [int(x) for x in lines[1].split()]\nassert all(1 <= i <= len(h) for i in r) and all(a < b and h[a - 1] < h[b - 1] for a, b in zip(r, r[1:])), 'the stops must be in the order of the trail and each higher than the one before'\nassert sum(v[i - 1] for i in r) == 15, 'the stops do not give the printed number of points'"
+      }
+     ],
+     "rubric": [
+      "3p: what the table means and why this is Dynamic Programming (subproblems, optimal substructure)",
+      "5p: recurrence with the base case, and why it is correct",
+      "2p: complexity stated and justified",
+      "3p: reading the altitudes and the scores",
+      "8p: computing best with the two loops and the condition on the altitudes",
+      "6p: remembering the previous viewpoint and rebuilding the solution from the position of the maximum",
+      "3p: printing the sum and the viewpoints in order"
+     ],
+     "refs": [
+      "c8 p4",
+      "c8 p6",
+      "c5 p8"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Backtracking",
+   "points": 30,
+   "parts": [
+    {
+     "id": "4a",
+     "points": 25,
+     "q": "A park has n flower beds, numbered from 1 to n, and the gardener has m kinds of flowers, numbered from 1 to m. In each bed he plants a single kind. There are k pairs of neighbouring beds, and two neighbouring beds must not have the same kind of flowers. Write a Python program that reads from the keyboard n, m and k (on one line) and then the k pairs of neighbouring beds (one per line), and prints all the ways in which he can plant the beds, one per line: the kinds of flowers of the beds 1, 2, ..., n, separated by spaces. If there is no way, the program prints \"Impossible\".",
+     "code": "Input:\n4 3 4\n1 2\n2 3\n1 3\n3 4\n\nOutput:\n1 2 3 1\n1 2 3 2\n1 3 2 1\n1 3 2 3\n2 1 3 1\n2 1 3 2\n2 3 1 2\n2 3 1 3\n3 1 2 1\n3 1 2 3\n3 2 1 2\n3 2 1 3",
+     "answer": "Description. x[pos] is the kind of flower in bed pos, from 1 to m. A kind is accepted if no neighbouring bed that was planted before has it. The neighbours are kept in a matrix. When all n beds are planted, the solution is printed.\n\nWhy backtracking. All the solutions are required, each is a list of n values chosen one after another from the set {1, ..., m}, and a partial solution with two equal neighbours is abandoned at once.\n\nCorrectness. Two neighbouring beds with the same kind remain so in any continuation, so the cut branches contain no solution. Each pair of neighbours is checked when the second of them is planted, so every printed solution is correct. Each bed tries every kind once, so nothing is printed twice.\n\nComplexity. At most m^n ways, exponential, and all the correct ones must be printed. One check costs O(n).",
+     "sol": "n, m, k = [int(v) for v in input().split()]\nnear = [[False] * n for i in range(n)]     # near[a][b] = True if the flower beds a and b are neighbours\nfor i in range(k):\n    a, b = [int(v) for v in input().split()]\n    near[a - 1][b - 1] = True\n    near[b - 1][a - 1] = True\nx = [0] * n         # x[pos] = the kind of flower in bed pos\nfound = False       # becomes True at the first solution\n\ndef allowed(pos, kind):\n    # no neighbour planted before has the same kind\n    for q in range(pos):\n        if near[q][pos] and x[q] == kind:\n            return False\n    return True\n\ndef back(pos):\n    global found\n    if pos == n:\n        found = True\n        print(*x)\n        return\n    for kind in range(1, m + 1):\n        if allowed(pos, kind):\n            x[pos] = kind\n            back(pos + 1)\n\nback(0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "4 3 4\n1 2\n2 3\n1 3\n3 4\n",
+       "stdout": "1 2 3 1\n1 2 3 2\n1 3 2 1\n1 3 2 3\n2 1 3 1\n2 1 3 2\n2 3 1 2\n2 3 1 3\n3 1 2 1\n3 1 2 3\n3 2 1 2\n3 2 1 3",
+       "anyOrder": true
+      },
+      {
+       "name": "two kinds are not enough",
+       "stdin": "3 2 3\n1 2\n2 3\n1 3\n",
+       "stdout": "Impossible"
+      },
+      {
+       "name": "no neighbours",
+       "stdin": "2 2 0\n",
+       "stdout": "1 1\n1 2\n2 1\n2 2",
+       "anyOrder": true
+      },
+      {
+       "name": "one bed",
+       "stdin": "1 3 0\n",
+       "stdout": "1\n2\n3",
+       "anyOrder": true
+      },
+      {
+       "name": "five beds in a circle",
+       "stdin": "5 3 5\n1 2\n3 2\n3 4\n5 4\n5 1\n",
+       "stdout": "1 2 1 2 3\n1 2 1 3 2\n1 2 3 1 2\n1 2 3 1 3\n1 2 3 2 3\n1 3 1 2 3\n1 3 1 3 2\n1 3 2 1 2\n1 3 2 1 3\n1 3 2 3 2\n2 1 2 1 3\n2 1 2 3 1\n2 1 3 1 3\n2 1 3 2 1\n2 1 3 2 3\n2 3 1 2 1\n2 3 1 2 3\n2 3 1 3 1\n2 3 2 1 3\n2 3 2 3 1\n3 1 2 1 2\n3 1 2 3 1\n3 1 2 3 2\n3 1 3 1 2\n3 1 3 2 1\n3 2 1 2 1\n3 2 1 3 1\n3 2 1 3 2\n3 2 3 1 2\n3 2 3 2 1",
+       "anyOrder": true
+      }
+     ],
+     "rubric": [
+      "4p: meaning of x[k], the values it can take, and why this is backtracking",
+      "4p: the continuation conditions, with a reason why they lose no solution",
+      "3p: reading the data and storing the neighbours in both directions",
+      "6p: the recursive function with the loop over the kinds of flowers",
+      "5p: the check of the neighbours already planted",
+      "3p: printing the solution and the message \"Impossible\""
+     ],
+     "refs": [
+      "c7 p19",
+      "c7 p20",
+      "c5 p12"
+     ]
+    },
+    {
+     "id": "4b",
+     "points": 5,
+     "q": "State how a single instruction can be changed so that the program prints only the solutions in which all the m kinds of flowers are used.",
+     "code": "Input:\n4 3 3\n1 2\n2 3\n3 4\n\nOutput: 18 of the 24 solutions remain. The ones that disappear use only two kinds, for example 1 2 1 2.",
+     "answer": "The condition on a kind of flower changes: `if allowed(pos, kind):` becomes\n`if allowed(pos, kind) and (pos < n - 1 or len(set(x[:pos] + [kind])) == m):`\nOn the last bed a kind is accepted only if, together with the others, it completes all m kinds. On the other beds nothing changes. Adding the condition to `if pos == n:` would be wrong in this program: when it failed, the function would go on to a bed that does not exist.",
+     "sol": "n, m, k = [int(v) for v in input().split()]\nnear = [[False] * n for i in range(n)]     # near[a][b] = True if the flower beds a and b are neighbours\nfor i in range(k):\n    a, b = [int(v) for v in input().split()]\n    near[a - 1][b - 1] = True\n    near[b - 1][a - 1] = True\nx = [0] * n         # x[pos] = the kind of flower in bed pos\nfound = False       # becomes True at the first solution\n\ndef allowed(pos, kind):\n    # no neighbour planted before has the same kind\n    for q in range(pos):\n        if near[q][pos] and x[q] == kind:\n            return False\n    return True\n\ndef back(pos):\n    global found\n    if pos == n:\n        found = True\n        print(*x)\n        return\n    for kind in range(1, m + 1):\n        if allowed(pos, kind) and (pos < n - 1 or len(set(x[:pos] + [kind])) == m):\n            x[pos] = kind\n            back(pos + 1)\n\nback(0)\nif not found:\n    print(\"Impossible\")\n",
+     "tests": [
+      {
+       "name": "example",
+       "stdin": "4 3 3\n1 2\n2 3\n3 4\n",
+       "stdout": "1 2 1 3\n1 2 3 1\n1 2 3 2\n1 3 1 2\n1 3 2 1\n1 3 2 3\n2 1 2 3\n2 1 3 1\n2 1 3 2\n2 3 1 2\n2 3 1 3\n2 3 2 1\n3 1 2 1\n3 1 2 3\n3 1 3 2\n3 2 1 2\n3 2 1 3\n3 2 3 1",
+       "anyOrder": true
+      },
+      {
+       "name": "no neighbours",
+       "stdin": "2 2 0\n",
+       "stdout": "1 2\n2 1",
+       "anyOrder": true
+      },
+      {
+       "name": "more kinds than beds",
+       "stdin": "2 3 0\n",
+       "stdout": "Impossible"
+      }
+     ],
+     "rubric": [
+      "3p: the right instruction is found and changed (only one)",
+      "2p: the new condition is correct and explained"
+     ],
+     "refs": [
+      "c6 p6",
+      "c1 p8"
+     ]
+    }
+   ]
+  }
+ ]
+}
