@@ -7,7 +7,7 @@ Source: https://sites.google.com/view/ciprian-ceausescu/teaching/pa_26_27 (found
 
 Open it
   python3 exams/server.py --open      http://localhost:8646 , whole site, works offline, Claude grades written exams
-  sh exams/make-shortcut.sh           once per laptop: puts "Python Exams" on the Desktop
+  sh ../lensu-alex.github.io/local/make-shortcut.sh   once per laptop: one "Study Hubs" shortcut for all hubs
   Opening index.html from disk works too; Python is then downloaded from a CDN.
 
 Pages
